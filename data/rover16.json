@@ -52,9 +52,9 @@
     "port": 10000,
     "username": "admin",
     "password": "",
-    "linear_speed": 0.02,
-    "angular_speed": 5.0,
-    "joint_speed": 5.0
+    "linear_speed": 0.1,
+    "angular_speed": 10.0,
+    "joint_speed": 10.0
   },
   "rtk": {
     "enabled": true,
