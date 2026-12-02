@@ -1,0 +1,97 @@
+name: Bump major version
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: version-bump
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  bump:
+    name: Bump major version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Bump version in Cargo.toml
+        id: bump
+        env:
+          BUMP_PART: major
+        run: |
+          VERSION=$(python3 - <<'EOF'
+          import os, re, tomllib
+          old = tomllib.load(open('Cargo.toml', 'rb'))['workspace']['package']['version']
+          major, minor, patch = (int(x) for x in old.split('.'))
+          part = os.environ['BUMP_PART']
+          if part == 'major':
+              major, minor, patch = major + 1, 0, 0
+          elif part == 'minor':
+              minor, patch = minor + 1, 0
+          else:
+              patch += 1
+          new = f"{major}.{minor}.{patch}"
+          text = open('Cargo.toml').read()
+          text, count = re.subn(
+              r'(\[workspace\.package\][^\[]*?^version = ")[^"]+(")',
+              lambda m: m.group(1) + new + m.group(2),
+              text, count=1, flags=re.M)
+          if count != 1:
+              raise SystemExit('Could not find [workspace.package] version in Cargo.toml')
+          open('Cargo.toml', 'w').write(text)
+          print(new)
+          EOF
+          )
+          echo "Bumped ${BUMP_PART}: $(git show HEAD:Cargo.toml | grep -m1 '^version') -> ${VERSION}"
+          echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
+
+      - name: Update workspace entries in Cargo.lock
+        run: cargo update --workspace
+
+      - name: Verify Cargo.lock only changed workspace packages
+        run: |
+          python3 - <<'EOF'
+          import subprocess, sys, tomllib
+          old_text = subprocess.run(['git', 'show', 'HEAD:Cargo.lock'], capture_output=True, text=True, check=True).stdout
+          old = tomllib.loads(old_text)
+          new = tomllib.load(open('Cargo.lock', 'rb'))
+
+          def external(lock):
+              return {(p['name'], p['version'], p['source']) for p in lock['package'] if 'source' in p}
+
+          old_ext, new_ext = external(old), external(new)
+          if old_ext != new_ext:
+              print('ERROR: third-party dependencies changed in Cargo.lock')
+              print('Removed:', sorted(old_ext - new_ext))
+              print('Added:', sorted(new_ext - old_ext))
+              sys.exit(1)
+          print('Cargo.lock: only workspace package versions changed.')
+          EOF
+          cargo metadata --locked --format-version 1 > /dev/null
+          echo "Cargo.lock is consistent with Cargo.toml."
+
+      - name: Commit, push and start release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add Cargo.toml Cargo.lock
+          git commit -m "Bump version to ${VERSION}"
+          git push origin HEAD:main
+          SHA="$(git rev-parse HEAD)"
+          gh workflow run release.yml -f release_tag="v${VERSION}" -f source_ref="${SHA}"
+          echo "Started release v${VERSION} for ${SHA}"
