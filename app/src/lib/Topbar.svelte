@@ -173,7 +173,7 @@
     androidApp = isTauri() && /Android/i.test(navigator.userAgent)
     pollForUpdate()
     polling = setInterval(pollForUpdate, 600_000)
-    const compactQuery = window.matchMedia("(max-width: 520px)")
+    const compactQuery = window.matchMedia(COMPACT_QUERY)
     const syncCompact = () => {
       compact = compactQuery.matches
       if (!compact) hideBar()
@@ -212,6 +212,7 @@
   }
   let showSettings = $state(false)
 
+  const COMPACT_QUERY = "(max-width: 520px), (pointer: coarse) and (max-height: 600px)"
   const HIDE_DELAY_MS = 3000
   const SWIPE_PX = 24
   let compact = $state(false)
@@ -863,19 +864,18 @@
   .topbar-handle {
     display: none;
   }
-  @media (max-width: 520px) {
+  @media (max-width: 520px), (pointer: coarse) and (max-height: 600px) {
     .topbar-handle {
+      margin: 2px 25px 0 75px;
+      height: 12px;
       display: grid;
       place-items: center;
-      height: 14px;
-      margin: var(--gutter) var(--gutter) 0;
-      border-radius: 0.55rem;
       cursor: pointer;
       touch-action: none;
     }
     .grab {
-      width: 40px;
-      height: 4px;
+      width: 100%;
+      height: 3px;
       border-radius: 999px;
       background: var(--borderStrong);
     }
