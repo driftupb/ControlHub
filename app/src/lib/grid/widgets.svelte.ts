@@ -118,16 +118,26 @@ export class Manager {
     this.MAX_GRID_HEIGHT = 12
     const saved = localStorage.getItem("layout")
     this.presets = saved ? JSON.parse(saved) : structuredClone(this.template)
-    if (saved && localStorage.getItem("canvas-layout-version") !== "2") {
+    const version = localStorage.getItem("canvas-layout-version")
+    if (saved && version !== "2" && version !== "3") {
       for (const preset of this.presets.data) {
         for (const widget of preset.widgets) {
           widget.x = Math.min(36 - widget.w, widget.x + 12)
           widget.y = Math.min(12 - widget.h, widget.y + 3)
         }
       }
+    }
+    if (saved && version !== "3") {
+      for (const preset of this.presets.data) {
+        if (!preset.navlets.some((navlet) => navlet.navletID === "battery")) {
+          preset.navlets.splice(Math.min(1, preset.navlets.length), 0, { navletID: "battery" })
+        }
+      }
+    }
+    if (saved && version !== "3") {
       localStorage.setItem("layout", JSON.stringify(this.presets))
     }
-    localStorage.setItem("canvas-layout-version", "2")
+    localStorage.setItem("canvas-layout-version", "3")
 
     this.enableInteractions = true
 

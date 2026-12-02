@@ -7,6 +7,7 @@ pub struct Config {
     pub drive: roboteq::Config,
     pub kinova: KinovaConfig,
     pub rtk: rtk::Config,
+    pub bms: jkbms::Config,
     pub zed: zed::Config,
     pub oak: oakd::Config,
     pub gamepad: GamepadConfig,
@@ -97,6 +98,7 @@ impl Config {
         self.oak.validate()?;
         self.drive.validate()?;
         self.rtk.validate()?;
+        self.bms.validate()?;
         self.zed.validate()?;
         self.system.validate()?;
         if self.drive.yaw_control.enabled && (!self.zed.enabled || !self.zed.mount_configured) {
@@ -301,6 +303,7 @@ mod tests {
         let c = Config::default();
         c.validate().unwrap();
         assert!(!c.drive.enabled && !c.kinova.enabled && !c.rtk.enabled && !c.zed.enabled);
+        assert!(!c.bms.enabled);
         assert_eq!(
             serde_json::from_str::<Config>(&serde_json::to_string(&c).unwrap()).unwrap(),
             c
@@ -358,6 +361,22 @@ mod tests {
         c.drive.ports = ["a".into(), "b".into()];
         c.rtk.enabled = true;
         c.rtk.port = "a".into();
+        assert!(c.validate().is_err());
+    }
+
+    #[test]
+    fn bms_is_optional_and_validated_only_when_enabled() {
+        let legacy: Config = serde_json::from_str(r#"{"drive":{}}"#).unwrap();
+        assert!(!legacy.bms.enabled);
+        assert_eq!(legacy.bms.address, "C8:47:80:27:99:40");
+        let mut c = Config::default();
+        c.bms.address = "not-a-mac".into();
+        c.validate().unwrap();
+        c.bms.enabled = true;
+        assert!(c.validate().is_err());
+        c.bms.address = "C8:47:80:27:99:40".into();
+        c.validate().unwrap();
+        c.bms.stale_timeout_s = 0.0;
         assert!(c.validate().is_err());
     }
 

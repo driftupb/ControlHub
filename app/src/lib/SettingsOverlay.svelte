@@ -16,11 +16,12 @@
   let active: Section = $state("general")
   let error = $state("")
   let saving = $state(false)
-  const devices: [keyof FullConfig, string][] = [["drive", "Motors"], ["kinova", "Kinova"], ["rtk", "RTK / NTRIP"], ["zed", "ZED"], ["oak", "OAK-D Cameras"], ["gamepad", "Gamepad"], ["system", "System"]]
+  const devices: [keyof FullConfig, string][] = [["drive", "Motors"], ["kinova", "Kinova"], ["rtk", "RTK / NTRIP"], ["bms", "Battery (BMS)"], ["zed", "ZED"], ["oak", "OAK-D Cameras"], ["gamepad", "Gamepad"], ["system", "System"]]
   const notes: Record<keyof FullConfig, string> = {
     drive: "Ports: 0 = A, 1 = B. Power limit is 1–1000, not wheel speed.",
     kinova: "Speeds in m/s and deg/s. Targets are in base-frame meters and degrees.",
     rtk: "Corrections go to the GNSS receiver only, never to ZED.",
+    bms: "Read-only BLE telemetry. Only one central can hold the BMS, so close the JK vendor app first. Disabling it never affects motion.",
     zed: "Mount values place the camera in the rover base (meters, degrees). Mark it configured only after measuring.",
     oak: "Blank MXID finds cameras in sorted order. Enter full IDs to keep each camera in its slot after restarts.",
     gamepad: "Standard Gamepad API button and axis indices.",

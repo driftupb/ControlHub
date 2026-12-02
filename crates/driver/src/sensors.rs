@@ -1,4 +1,4 @@
-use crate::state::{AppState, RtkData};
+use crate::state::{AppState, BmsData, Device, RtkData};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -92,6 +92,69 @@ fn rtk_session(state: &AppState, config: &rtk::Config) -> Result<(), String> {
         let _ = thread.join();
     }
     result.map_err(|e| e.to_string())
+}
+
+/// Owns the BMS BLE reader. It only publishes telemetry and never touches motion, leases or STOP.
+/// Disabled by default, so the Bluetooth adapter is untouched unless the operator enables it.
+pub fn bms_worker(state: AppState) {
+    loop {
+        let config = state.config.lock().unwrap().bms.clone();
+        {
+            let mut s = state.status.lock().unwrap();
+            s.bms = Default::default();
+            s.bms.enabled = config.enabled;
+            s.bms.simulated = state.simulate && config.enabled;
+            s.bms.data.address = config.address.clone();
+            s.bms.data.layout = config.layout.name().to_string();
+        }
+        if !config.enabled {
+            std::thread::sleep(Duration::from_millis(100));
+            continue;
+        }
+        if state.simulate {
+            state
+                .status
+                .lock()
+                .unwrap()
+                .bms
+                .fail("simulation has no BMS data");
+            while state.config.lock().unwrap().bms == config {
+                std::thread::sleep(Duration::from_millis(100));
+            }
+            continue;
+        }
+        let reader = match jkbms::Reader::spawn(config.clone()) {
+            Ok(reader) => reader,
+            Err(error) => {
+                state.status.lock().unwrap().bms.fail(error);
+                std::thread::sleep(Duration::from_secs(1));
+                continue;
+            }
+        };
+        while state.config.lock().unwrap().bms == config {
+            let snapshot = reader.snapshot();
+            {
+                let mut s = state.status.lock().unwrap();
+                publish_bms(&mut s.bms, &snapshot, &config);
+            }
+            std::thread::sleep(Duration::from_millis(200));
+        }
+        reader.stop();
+    }
+}
+
+fn publish_bms(device: &mut Device<BmsData>, snapshot: &jkbms::Snapshot, config: &jkbms::Config) {
+    device.connected = snapshot.telemetry.connected;
+    device.error = (!snapshot.telemetry.data_valid && !snapshot.telemetry.connected)
+        .then(|| snapshot.telemetry.detail.clone());
+    if snapshot.telemetry.data_valid {
+        device.updated_at =
+            Some(crate::state::epoch() - snapshot.telemetry.telemetry_age_s.unwrap_or(0.0));
+    }
+    device.data.telemetry = Some(snapshot.telemetry.clone());
+    device.data.counters = snapshot.counters.clone();
+    device.data.address = config.address.clone();
+    device.data.layout = config.layout.name().to_string();
 }
 
 pub fn zed_worker(state: AppState, script: std::path::PathBuf) {
