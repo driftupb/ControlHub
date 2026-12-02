@@ -16,7 +16,7 @@
   let active: Section = $state("general")
   let error = $state("")
   let saving = $state(false)
-  const devices: [keyof FullConfig, string][] = [["drive", "Motors"], ["kinova", "Kinova"], ["rtk", "RTK / NTRIP"], ["zed", "ZED"], ["oak", "OAK-D Cameras"], ["gamepad", "Gamepad"]]
+  const devices: [keyof FullConfig, string][] = [["drive", "Motors"], ["kinova", "Kinova"], ["rtk", "RTK / NTRIP"], ["zed", "ZED"], ["oak", "OAK-D Cameras"], ["gamepad", "Gamepad"], ["system", "System"]]
   const notes: Record<keyof FullConfig, string> = {
     drive: "Ports: 0 = A, 1 = B. Power limit is 1–1000, not wheel speed.",
     kinova: "Speeds in m/s and deg/s. Targets are in base-frame meters and degrees.",
@@ -24,6 +24,7 @@
     zed: "Mount values place the camera in the rover base (meters, degrees). Mark it configured only after measuring.",
     oak: "Blank MXID finds cameras in sorted order. Enter full IDs to keep each camera in its slot after restarts.",
     gamepad: "Standard Gamepad API button and axis indices.",
+    system: "Temperature thresholds in °C (warm < hot < critical). Sensors cross into a level at these values and raise a toast.",
   }
   const deviceLabel = $derived(devices.find(([key]) => key === active)?.[1] ?? "")
 

@@ -26,6 +26,7 @@ export type DevicesFrame = {
   zed: Devices["zed"]
   rtk: Devices["rtk"]
   oak: Devices["oak"]
+  system: Devices["system"]
 }
 
 export type StoppedFrame = {
@@ -415,6 +416,7 @@ export class MotionChannel {
         zed: this.devicesFrame.zed,
         rtk: this.devicesFrame.rtk,
         oak: this.devicesFrame.oak,
+        system: this.devicesFrame.system,
       },
     })
   }

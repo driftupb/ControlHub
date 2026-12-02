@@ -70,6 +70,7 @@ pub struct DevicesSummary {
     pub zed: Device<ZedSummary>,
     pub rtk: Device<RtkData>,
     pub oak: Device<oakd::Snapshot>,
+    pub system: Device<system_stats::SystemData>,
 }
 
 #[derive(Clone)]
@@ -350,6 +351,7 @@ impl AppState {
             },
             rtk: status.rtk.clone(),
             oak: status.oak.clone(),
+            system: status.system.clone(),
         }
     }
 }
@@ -428,6 +430,7 @@ pub struct Status {
     pub rtk: Device<RtkData>,
     pub zed: Device<zed::Snapshot>,
     pub oak: Device<oakd::Snapshot>,
+    pub system: Device<system_stats::SystemData>,
 }
 
 #[cfg(test)]
@@ -486,5 +489,30 @@ mod tests {
 
         state.clear_arm_stop();
         assert!(state.arm_stop_info.lock().unwrap().is_none());
+    }
+
+    #[test]
+    fn system_stats_reach_the_device_summary() {
+        let (state, _) = AppState::new(Default::default(), String::new(), true);
+        state
+            .status
+            .lock()
+            .unwrap()
+            .system
+            .update(system_stats::SystemData {
+                thermal: vec![system_stats::ThermalZone {
+                    name: "tj-therm".into(),
+                    label: "Junction (Tj)".into(),
+                    celsius: 88.5,
+                    level: system_stats::Level::Hot,
+                }],
+                ..Default::default()
+            });
+
+        let summary = serde_json::to_value(state.devices_summary()).unwrap();
+        let thermal = &summary["system"]["data"]["thermal"][0];
+        assert_eq!(thermal["label"], "Junction (Tj)");
+        assert_eq!(thermal["level"], "hot");
+        assert_eq!(thermal["celsius"], 88.5);
     }
 }

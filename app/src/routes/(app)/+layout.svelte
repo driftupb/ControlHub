@@ -8,6 +8,7 @@
   import { releaseGamepad } from "$lib/gamepad-control.svelte"
   import { releaseArm, loadHardwareConfig } from "$lib/hardware.svelte"
   import { roverConnection } from "$lib/rover-connection.svelte"
+  import ThermalAlerts from "$lib/rover/ThermalAlerts.svelte"
 
   setContext("manager", manager.manager)
 
@@ -59,6 +60,7 @@
 <section>
   <Topbar />
   <MotionBanner />
+  <ThermalAlerts />
 
   {@render children?.()}
 </section>
