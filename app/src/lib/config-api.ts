@@ -18,6 +18,7 @@ export type FullConfig = {
   oak: { enabled: boolean; python: string; fps: number; cameras: { name: string; mxid: string; rotate_180: boolean }[] };
   bms: { enabled: boolean; address: string; layout: "JK02_32S" | "JK02_24S"; stale_timeout_s: number };
   gamepad: GamepadConfig;
+  system: { warm_c: number; hot_c: number; critical_c: number; storage_mounts: string[] };
 }
 
 export async function request<T>(

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from "svelte"
   import Button from "$lib/ui/Button.svelte"
   import TextInput from "$lib/ui/TextInput.svelte"
   import { roverConnection } from "$lib/rover-connection.svelte"
@@ -11,11 +12,22 @@
     type PowerAction,
   } from "$lib/system-api"
 
-  type PowerState = "idle" | "confirm" | "sending" | "waiting" | "done" | "error"
+  type PowerState =
+    | "idle"
+    | "confirm"
+    | "sending"
+    | "waiting"
+    | "settling"
+    | "done"
+    | "error"
+
+  const POWER_SETTLE_SECONDS = 10
 
   let powerState = $state<PowerState>("idle")
   let powerAction = $state<PowerAction>("shutdown")
   let powerError = $state("")
+  let settleRemaining = $state(0)
+  let settleTimer: ReturnType<typeof setInterval> | undefined
 
   const simulated = $derived(
     rover.status?.simulate === true || roverConnection.robotMode === "simulated",
@@ -24,8 +36,12 @@
     roverConnection.state === "online" && !simulated,
   )
   const powerBusy = $derived(
-    powerState === "sending" || powerState === "waiting",
+    powerState === "sending" ||
+      powerState === "waiting" ||
+      powerState === "settling",
   )
+
+  onDestroy(() => clearInterval(settleTimer))
 
   function lastChecked(): string {
     if (!roverConnection.lastCheckedAt) return "not checked"
@@ -57,6 +73,21 @@
     return false
   }
 
+  function settle(): Promise<void> {
+    settleRemaining = POWER_SETTLE_SECONDS
+    powerState = "settling"
+    return new Promise((resolve) => {
+      settleTimer = setInterval(() => {
+        settleRemaining -= 1
+        if (settleRemaining <= 0) {
+          clearInterval(settleTimer)
+          settleTimer = undefined
+          resolve()
+        }
+      }, 1000)
+    })
+  }
+
   async function confirmPower() {
     if (!powerAvailable || powerBusy) return
     const action = powerAction
@@ -82,12 +113,15 @@
       return
     }
 
+    await settle()
+
     if (action === "shutdown") {
       powerState = "done"
-      global.notificationsManager.add("Rover is shutting down.")
+      global.notificationsManager.add("Rover is shut down. Safe to remove power.")
       return
     }
 
+    powerState = "waiting"
     const online = await waitFor(roverHealthOk, 180_000)
     if (!online) {
       powerState = "error"
@@ -233,10 +267,15 @@
           ? "Waiting for the rover to go offline…"
           : "Waiting for the rover to reboot…"}
       </p>
+    {:else if powerState === "settling"}
+      <p class="power-warning">
+        Wait {settleRemaining} s before removing power. The Jetson is still
+        writing to disk.
+      </p>
     {:else if powerState === "done"}
       <p class="power-status success">
         {powerAction === "shutdown"
-          ? "Rover is shutting down."
+          ? "Rover is shut down. Safe to remove power."
           : "Rover rebooted and is online."}
       </p>
     {:else if powerState === "error"}
@@ -252,6 +291,7 @@
   .rover-connect {
     width: min(420px, calc(100vw - 32px));
     max-height: calc(100vh - 80px);
+    max-height: calc(100dvh - 80px);
     overflow-y: auto;
     padding: 1rem;
     display: flex;

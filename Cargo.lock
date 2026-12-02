@@ -1048,6 +1048,7 @@ dependencies = [
  "rtk",
  "serde",
  "serde_json",
+ "system-stats",
  "tempfile",
  "tokio",
  "tokio-tungstenite",
@@ -4604,6 +4605,15 @@ dependencies = [
  "pkg-config",
  "toml",
  "version-compare",
+]
+
+[[package]]
+name = "system-stats"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde",
+ "tempfile",
 ]
 
 [[package]]

@@ -1,9 +1,9 @@
 {
-  "version": "0.1.57",
-  "versionCode": 1057,
-  "apkUrl": "https://github.com/pulsarupb/ControlHub/releases/download/v0.1.57/Panels-for-Nintendo-Switch-Android-ARM64-v0.1.57.apk",
-  "sha256": "809d7d2b79b08b776d31a89777106f86082b36046013a349a2c43a532d2f1dc5",
+  "version": "0.2.1",
+  "versionCode": 2001,
+  "apkUrl": "https://github.com/pulsarupb/ControlHub/releases/download/v0.2.1/Panels-for-Nintendo-Switch-Android-ARM64-v0.2.1.apk",
+  "sha256": "24fa4c65186b8eaef8fdcfebc752787c7e08e27437d959fb88aa87cd57638fe9",
   "signingCertificateSha256": "a24bdc2d6c31c82dd022890e008c64aa66e4bba88e51fb5901286300a15b5f15",
-  "releasePageUrl": "https://github.com/pulsarupb/ControlHub/releases/tag/v0.1.57",
-  "notes": "Panels ERC Edition switch Android update 0.1.57"
+  "releasePageUrl": "https://github.com/pulsarupb/ControlHub/releases/tag/v0.2.1",
+  "notes": "Panels ERC Edition switch Android update 0.2.1"
 }
