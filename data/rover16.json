@@ -69,6 +69,12 @@
       "password": ""
     }
   },
+  "bms": {
+    "enabled": true,
+    "address": "C8:47:80:27:99:40",
+    "layout": "JK02_32S",
+    "stale_timeout_s": 3.0
+  },
   "zed": {
     "enabled": true,
     "python": "python3",
@@ -168,5 +174,13 @@
     "roll_right_button": 15,
     "gripper_open_button": 6,
     "gripper_close_button": 7
+  },
+  "system": {
+    "warm_c": 75.0,
+    "hot_c": 85.0,
+    "critical_c": 95.0,
+    "storage_mounts": [
+      "/"
+    ]
   }
 }
