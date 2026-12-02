@@ -252,6 +252,7 @@
   .rover-connect {
     width: min(420px, calc(100vw - 32px));
     max-height: calc(100vh - 80px);
+    max-height: calc(100dvh - 80px);
     overflow-y: auto;
     padding: 1rem;
     display: flex;

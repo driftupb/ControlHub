@@ -55,13 +55,13 @@
     const preferredLeft = triggerRect.right - panelRect.width
     const preferredTop = triggerRect.bottom + 8
 
-    panelLeft = Math.min(
-      Math.max(preferredLeft, viewportPadding),
-      window.innerWidth - panelRect.width - viewportPadding
+    panelLeft = Math.max(
+      viewportPadding,
+      Math.min(preferredLeft, window.innerWidth - panelRect.width - viewportPadding)
     )
-    panelTop = Math.min(
-      Math.max(preferredTop, viewportPadding),
-      window.innerHeight - panelRect.height - viewportPadding
+    panelTop = Math.max(
+      viewportPadding,
+      Math.min(preferredTop, window.innerHeight - panelRect.height - viewportPadding)
     )
   }
 
@@ -119,6 +119,7 @@
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.32);
     max-width: calc(100vw - 16px);
     max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
     overflow: auto;
   }
 </style>
