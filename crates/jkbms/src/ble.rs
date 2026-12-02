@@ -269,15 +269,22 @@ async fn session(
         _ = stop_requested(stop) => return Ok(SessionEnd::Stopped),
         found = find_peripheral(address) => found?,
     };
-    tokio::select! {
+    let connect = tokio::select! {
         _ = stop_requested(stop) => {
             let _ = peripheral.disconnect().await;
             return Ok(SessionEnd::Stopped);
         }
-        connected = tokio::time::timeout(CONNECT_TIMEOUT, peripheral.connect()) => {
-            connected
-                .map_err(|_| SessionError("connect timed out".into()))?
-                .map_err(|e| fail("connect", e))?;
+        connected = tokio::time::timeout(CONNECT_TIMEOUT, peripheral.connect()) => connected,
+    };
+    match connect {
+        Ok(Ok(())) => {}
+        Ok(Err(error)) => {
+            let _ = peripheral.disconnect().await;
+            return Err(fail("connect", error));
+        }
+        Err(_) => {
+            let _ = peripheral.disconnect().await;
+            return Err(SessionError("connect timed out".into()));
         }
     }
 
