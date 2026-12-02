@@ -30,24 +30,21 @@
   onMount(() => {
     mounted = true
     rover.startChannel(roverConnection.baseUrl)
-    // Losing focus must stop both motion devices, not just release the joystick.
-    const stopForFocusLoss = (reason: string) => {
-      releaseGamepad()
-      void rover.stopRover(reason)
-    }
-    const handleBlur = () => stopForFocusLoss("window lost focus")
+    // Hiding the app must stop both motion devices. Plain focus changes (notifications,
+    // other windows) do not, so the operator keeps driving while the window stays visible.
     const handleVisibility = () => {
-      if (document.hidden) stopForFocusLoss("app hidden")
+      if (document.hidden) {
+        releaseGamepad()
+        void rover.stopRover("app hidden")
+      }
     }
 
-    window.addEventListener("blur", handleBlur)
     document.addEventListener("visibilitychange", handleVisibility)
 
     startGamepad()
 
     return () => {
       mounted = false
-      window.removeEventListener("blur", handleBlur)
       document.removeEventListener("visibilitychange", handleVisibility)
       stopGamepad()
       void rover.stopRover("client closed").finally(() => rover.stopChannel())
