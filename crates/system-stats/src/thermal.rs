@@ -65,7 +65,8 @@ pub fn label(name: &str) -> String {
         "CPU-therm" | "cpu-thermal" => "CPU".into(),
         "GPU-therm" | "gpu-thermal" => "GPU".into(),
         "SOC-therm" | "soc0-thermal" | "soc1-thermal" | "soc2-thermal" => "SoC".into(),
-        "tj-therm" => "Junction (Tj)".into(),
+        "tj-therm" | "tj-thermal" => "Junction (Tj)".into(),
+        "cv0-thermal" | "cv1-thermal" | "cv2-thermal" => "CV engine".into(),
         "AO-therm" => "Always-on".into(),
         "PMIC-Die" => "PMIC".into(),
         "thermal-fan-est" => "Fan estimate".into(),
@@ -81,6 +82,8 @@ mod tests {
     fn labels_jetson_zones() {
         assert_eq!(label("CPU-therm"), "CPU");
         assert_eq!(label("tj-therm"), "Junction (Tj)");
+        assert_eq!(label("tj-thermal"), "Junction (Tj)");
+        assert_eq!(label("soc1-thermal"), "SoC");
         assert_eq!(label("custom"), "custom");
     }
 
