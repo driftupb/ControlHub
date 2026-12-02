@@ -69,6 +69,7 @@ pub struct DevicesSummary {
     pub kinova: DeviceWithStop<ArmData>,
     pub zed: Device<ZedSummary>,
     pub rtk: Device<RtkData>,
+    pub bms: Device<BmsData>,
     pub oak: Device<oakd::Snapshot>,
 }
 
@@ -349,6 +350,7 @@ impl AppState {
                 },
             },
             rtk: status.rtk.clone(),
+            bms: status.bms.clone(),
             oak: status.oak.clone(),
         }
     }
@@ -422,10 +424,19 @@ pub struct RtkData {
 }
 
 #[derive(Clone, Debug, Default, Serialize)]
+pub struct BmsData {
+    pub telemetry: Option<jkbms::Telemetry>,
+    pub counters: jkbms::Counters,
+    pub address: String,
+    pub layout: String,
+}
+
+#[derive(Clone, Debug, Default, Serialize)]
 pub struct Status {
     pub drive: Device<DriveData>,
     pub kinova: Device<ArmData>,
     pub rtk: Device<RtkData>,
+    pub bms: Device<BmsData>,
     pub zed: Device<zed::Snapshot>,
     pub oak: Device<oakd::Snapshot>,
 }
@@ -486,5 +497,21 @@ mod tests {
 
         state.clear_arm_stop();
         assert!(state.arm_stop_info.lock().unwrap().is_none());
+    }
+}
+
+#[cfg(test)]
+mod bms_tests {
+    use super::*;
+
+    #[test]
+    fn devices_summary_carries_bms_without_motion_side_effects() {
+        let (state, _) = AppState::new(Default::default(), String::new(), true);
+        state.status.lock().unwrap().bms.enabled = true;
+        state.stop_drive_with("operator stop");
+        let summary = state.devices_summary();
+        assert!(summary.bms.enabled);
+        assert!(!summary.bms.connected);
+        assert!(state.drive_stop_info.lock().unwrap().is_none());
     }
 }

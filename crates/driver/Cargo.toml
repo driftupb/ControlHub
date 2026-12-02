@@ -9,6 +9,7 @@ d435 = { path = "../d435" }
 roboteq = { path = "../roboteq" }
 kinova-control = { path = "../kinova-control" }
 rtk = { path = "../rtk" }
+jkbms = { path = "../jkbms" }
 zed = { path = "../zed" }
 oakd = { path = "../oakd" }
 serde = { version = "1.0.228", features = ["derive"] }

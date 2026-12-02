@@ -17,6 +17,7 @@
   const sections: { title: string; ids: string[] }[] = [
     { title: "Drive", ids: ["joystick", "joystick-single", "joystick-throttle", "joystick-steer", "gamepad", "emergency", "motors"] },
     { title: "Navigation", ids: ["minimap", "rtk", "rtk-map"] },
+    { title: "Power", ids: ["bms"] },
     { title: "Cameras", ids: ["zed-video", "oak-cameras", "d435-camera"] },
     { title: "Arm", ids: ["kinova-controls", "kinova-view"] },
   ]
@@ -32,6 +33,7 @@
     minimap: "ZED camera pose and point-cloud map",
     rtk: "GNSS fix, NTRIP link and NMEA counters",
     "rtk-map": "Offline map with the rover position",
+    bms: "Battery voltage, output current and BMS link status",
     "zed-video": "ZED color or depth feed",
     "oak-cameras": "Three OAK-D cameras with distance readout",
     "d435-camera": "Gripper camera with optional crosshair",

@@ -15,6 +15,8 @@ import D435CameraWidget from "$lib/rover/D435CameraWidget.svelte"
 import KinovaViewWidget from "$lib/rover/KinovaViewWidget.svelte"
 import KinovaControlsWidget from "$lib/rover/KinovaControlsWidget.svelte"
 import StatusNavlet from "$lib/rover/StatusNavlet.svelte"
+import BmsWidget from "$lib/rover/BmsWidget.svelte"
+import BmsNavlet from "$lib/rover/BmsNavlet.svelte"
 import WorkspacesNavlet from "$lib/navlets/WorkspacesNavlet.svelte"
 export const components: DashboardComponent[] = [
   { id: "emergency", name: "E-stop", type: "widget", component: EmergencyWidget, minW: 3, minH: 3 },
@@ -26,6 +28,7 @@ export const components: DashboardComponent[] = [
   { id: "motors", name: "Wheel / Controller Status", type: "widget", component: WheelsWidget, minW: 6, minH: 4 },
   { id: "rtk", name: "RTK Position", type: "widget", component: RtkWidget, minW: 5, minH: 4 },
   { id: "rtk-map", name: "RTK Map (Offline)", type: "widget", component: RtkMapWidget, minW: 7, minH: 6 },
+  { id: "bms", name: "Battery (BMS)", type: "widget", component: BmsWidget, minW: 4, minH: 3 },
   { id: "zed-video", name: "ZED Color / Depth", type: "widget", component: ZedVideoWidget, minW: 5, minH: 4 },
   { id: "oak-cameras", name: "OAK-D Cameras (3)", type: "widget", component: OakCamerasWidget, minW: 6, minH: 5 },
   { id: "d435-camera", name: "D435 Gripper Camera", type: "widget", component: D435CameraWidget, minW: 5, minH: 4 },
@@ -33,6 +36,7 @@ export const components: DashboardComponent[] = [
   { id: "kinova-controls", name: "Kinova Manual / IK", type: "widget", component: KinovaControlsWidget, minW: 7, minH: 6 },
   { id: "gamepad", name: "Xbox Controller", type: "widget", component: GamepadWidget, minW: 5, minH: 4 },
   { id: "status", name: "Status", type: "navlet", component: StatusNavlet },
+  { id: "battery", name: "Battery voltage", type: "navlet", component: BmsNavlet },
   { id: "workspaces", name: "Workspaces", type: "navlet", component: WorkspacesNavlet },
 ]
 
@@ -41,12 +45,13 @@ export const components: DashboardComponent[] = [
 export const templates: Template[] = [
   {
     name: "Rover Overview",
-    navlets: [{ navletID: "status" }, { navletID: "workspaces" }],
+    navlets: [{ navletID: "status" }, { navletID: "battery" }, { navletID: "workspaces" }],
     widgets: [
       { x: 0, y: 0, w: 4, h: 6, widgets: [{ widgetID: "joystick" }] },
       { x: 4, y: 0, w: 8, h: 6, widgets: [{ widgetID: "minimap" }] },
       { x: 12, y: 0, w: 8, h: 6, widgets: [{ widgetID: "motors" }] },
-      { x: 20, y: 0, w: 4, h: 6, widgets: [{ widgetID: "emergency" }] },
+      { x: 20, y: 0, w: 4, h: 3, widgets: [{ widgetID: "emergency" }] },
+      { x: 20, y: 3, w: 4, h: 3, widgets: [{ widgetID: "bms" }] },
       { x: 24, y: 0, w: 6, h: 6, widgets: [{ widgetID: "gamepad" }] },
       { x: 30, y: 0, w: 6, h: 6, widgets: [{ widgetID: "joystick-single" }] },
       { x: 0, y: 6, w: 6, h: 6, widgets: [{ widgetID: "zed-video" }] },
@@ -58,7 +63,7 @@ export const templates: Template[] = [
   },
   {
     name: "Arm and Sensors",
-    navlets: [{ navletID: "status" }, { navletID: "workspaces" }],
+    navlets: [{ navletID: "status" }, { navletID: "battery" }, { navletID: "workspaces" }],
     widgets: [
       { x: 0, y: 0, w: 6, h: 6, widgets: [{ widgetID: "kinova-view" }] },
       { x: 6, y: 0, w: 6, h: 6, widgets: [{ widgetID: "d435-camera" }] },
@@ -68,18 +73,20 @@ export const templates: Template[] = [
       { x: 0, y: 6, w: 12, h: 6, widgets: [{ widgetID: "oak-cameras" }] },
       { x: 12, y: 6, w: 6, h: 6, widgets: [{ widgetID: "minimap" }] },
       { x: 18, y: 6, w: 6, h: 6, widgets: [{ widgetID: "motors" }] },
-      { x: 24, y: 6, w: 4, h: 6, widgets: [{ widgetID: "emergency" }] },
+      { x: 24, y: 6, w: 4, h: 3, widgets: [{ widgetID: "emergency" }] },
+      { x: 24, y: 9, w: 4, h: 3, widgets: [{ widgetID: "bms" }] },
       { x: 28, y: 6, w: 8, h: 6, widgets: [{ widgetID: "gamepad" }] },
     ],
   },
   {
     name: "Driving Focus",
-    navlets: [{ navletID: "status" }, { navletID: "workspaces" }],
+    navlets: [{ navletID: "status" }, { navletID: "battery" }, { navletID: "workspaces" }],
     widgets: [
       { x: 0, y: 0, w: 6, h: 6, widgets: [{ widgetID: "joystick" }] },
       { x: 6, y: 0, w: 6, h: 6, widgets: [{ widgetID: "minimap" }] },
       { x: 12, y: 0, w: 12, h: 6, widgets: [{ widgetID: "motors" }] },
-      { x: 24, y: 0, w: 4, h: 6, widgets: [{ widgetID: "emergency" }] },
+      { x: 24, y: 0, w: 4, h: 3, widgets: [{ widgetID: "emergency" }] },
+      { x: 24, y: 3, w: 4, h: 3, widgets: [{ widgetID: "bms" }] },
       { x: 28, y: 0, w: 8, h: 6, widgets: [{ widgetID: "gamepad" }] },
       { x: 0, y: 6, w: 6, h: 6, widgets: [{ widgetID: "zed-video" }] },
       { x: 6, y: 6, w: 6, h: 6, widgets: [{ widgetID: "rtk" }] },

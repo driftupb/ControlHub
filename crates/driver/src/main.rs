@@ -53,7 +53,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     if !simulate && args.iter().any(|a| a == "--hotspot") {
         wifi::ensure_hotspot();
     }
-    for worker in [motor::run, sensors::rtk_worker] {
+    for worker in [motor::run, sensors::rtk_worker, sensors::bms_worker] {
         let s = state.clone();
         std::thread::spawn(move || worker(s));
     }

@@ -25,6 +25,7 @@ export type DevicesFrame = {
   kinova: Devices["kinova"]
   zed: Devices["zed"]
   rtk: Devices["rtk"]
+  bms: Devices["bms"]
   oak: Devices["oak"]
 }
 
@@ -414,6 +415,7 @@ export class MotionChannel {
         kinova: this.devicesFrame.kinova,
         zed: this.devicesFrame.zed,
         rtk: this.devicesFrame.rtk,
+        bms: this.devicesFrame.bms,
         oak: this.devicesFrame.oak,
       },
     })

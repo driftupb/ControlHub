@@ -25,11 +25,21 @@ export type RearBoundary = {
   forward: [number, number]; wall_offset_m: number; zone_length_m: number;
   zone_width_m: number; zone_height_m: number; controller_zone_installed: boolean;
 }
+export type BmsTelemetry = {
+  boot_id: string; connected: boolean; data_valid: boolean; frame_counter: number;
+  voltage_v: number | null; current_a: number | null; output_current_a: number | null;
+  telemetry_age_s: number | null; observation_monotonic_ns: number; detail: string;
+}
+export type BmsCounters = {
+  connection_attempts: number; connection_failures: number; rejected_frames: number;
+  valid_frames: number; next_reconnect_delay_s: number; warnings_suppressed_total: number;
+}
 export type Devices = {
   drive: Device<{ armed: boolean; power: number[][]; controllers: { encoder_counts: number[]; speed_rpm: number[]; faults: number }[];
     yaw_control?: { active: boolean; target_rate_rad_s: number; measured_rate_rad_s: number; correction: number; heading_held: boolean } }>;
   kinova: Device<{ armed: boolean; joints: number[]; pose: number[] | null; gripper: number | null; arm_state: number | null; preview: Preview | null;
     rear_boundary: RearBoundary | null; rear_boundary_error: string | null; telemetry_error: string | null }>;
+  bms: Device<{ telemetry: BmsTelemetry | null; counters: BmsCounters; address: string; layout: string }>;
   rtk: Device<{ fix: { latitude: number | null; longitude: number | null; altitude_msl: number | null; quality: number; satellites: number; hdop: number | null; received_at: number; latitude_std: number } | null;
     bytes_read: number; parse_errors: number; ntrip_connected: boolean; correction_bytes: number; ntrip_error: string | null }>;
   zed: Device<ZedMap>;

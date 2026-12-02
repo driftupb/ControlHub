@@ -8,6 +8,7 @@ RUN apt-get update \
         ca-certificates \
         git \
         libclang-dev \
+        libdbus-1-dev \
         libudev-dev \
         pkg-config \
     && rm -rf /var/lib/apt/lists/*
@@ -16,6 +17,9 @@ RUN apt-get update \
 COPY Cargo.toml Cargo.lock ./
 COPY crates/d435/Cargo.toml crates/d435/
 COPY crates/d435/src/ crates/d435/src/
+COPY crates/jkbms/Cargo.toml crates/jkbms/
+COPY crates/jkbms/examples/ crates/jkbms/examples/
+COPY crates/jkbms/src/ crates/jkbms/src/
 COPY crates/driver/Cargo.toml crates/driver/
 COPY crates/driver/src/ crates/driver/src/
 COPY crates/kinova-control/Cargo.toml crates/kinova-control/build.rs crates/kinova-control/
@@ -62,6 +66,7 @@ RUN apt-get update \
         ca-certificates \
         curl \
         dbus-bin \
+        libdbus-1-3 \
         iproute2 \
         kmod \
         libegl1 \
