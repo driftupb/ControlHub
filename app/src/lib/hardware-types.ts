@@ -34,4 +34,16 @@ export type Devices = {
     bytes_read: number; parse_errors: number; ntrip_connected: boolean; correction_bytes: number; ntrip_error: string | null }>;
   zed: Device<ZedMap>;
   oak: Device<{ cameras: OakCamera[] }>;
+  system: Device<SystemData>;
+}
+export type ThermalLevel = "normal" | "warm" | "hot" | "critical"
+export type ThermalZone = { name: string; label: string; celsius: number; level: ThermalLevel }
+export type SystemData = {
+  cpu: { usage_percent: number | null; cores: number };
+  gpu: { load_percent: number | null };
+  memory: { total_bytes: number; used_bytes: number } | null;
+  storage: { mount: string; total_bytes: number; used_bytes: number }[];
+  disk_io: { read_bytes_per_s: number; write_bytes_per_s: number } | null;
+  thermal: ThermalZone[];
+  uptime_s: number | null;
 }

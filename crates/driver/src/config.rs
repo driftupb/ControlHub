@@ -10,6 +10,7 @@ pub struct Config {
     pub zed: zed::Config,
     pub oak: oakd::Config,
     pub gamepad: GamepadConfig,
+    pub system: system_stats::Config,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -97,6 +98,7 @@ impl Config {
         self.drive.validate()?;
         self.rtk.validate()?;
         self.zed.validate()?;
+        self.system.validate()?;
         if self.drive.yaw_control.enabled && (!self.zed.enabled || !self.zed.mount_configured) {
             return Err(
                 "yaw control requires enabled ZED and a verified camera mounting transform".into(),

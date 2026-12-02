@@ -27,6 +27,8 @@ COPY crates/roboteq/Cargo.toml crates/roboteq/
 COPY crates/roboteq/src/ crates/roboteq/src/
 COPY crates/rtk/Cargo.toml crates/rtk/
 COPY crates/rtk/src/ crates/rtk/src/
+COPY crates/system-stats/Cargo.toml crates/system-stats/
+COPY crates/system-stats/src/ crates/system-stats/src/
 COPY crates/zed/Cargo.toml crates/zed/
 COPY crates/zed/src/ crates/zed/src/
 # Embedded by include_str! in the ZED crate.

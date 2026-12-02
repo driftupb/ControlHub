@@ -16,6 +16,14 @@ import KinovaViewWidget from "$lib/rover/KinovaViewWidget.svelte"
 import KinovaControlsWidget from "$lib/rover/KinovaControlsWidget.svelte"
 import StatusNavlet from "$lib/rover/StatusNavlet.svelte"
 import WorkspacesNavlet from "$lib/navlets/WorkspacesNavlet.svelte"
+import SystemStatsWidget from "$lib/system/SystemStatsWidget.svelte"
+import TemperatureNavlet from "$lib/system/TemperatureNavlet.svelte"
+import CpuNavlet from "$lib/system/CpuNavlet.svelte"
+import GpuNavlet from "$lib/system/GpuNavlet.svelte"
+import MemoryNavlet from "$lib/system/MemoryNavlet.svelte"
+import StorageNavlet from "$lib/system/StorageNavlet.svelte"
+import DiskIoNavlet from "$lib/system/DiskIoNavlet.svelte"
+import UptimeNavlet from "$lib/system/UptimeNavlet.svelte"
 export const components: DashboardComponent[] = [
   { id: "emergency", name: "E-stop", type: "widget", component: EmergencyWidget, minW: 3, minH: 3 },
   { id: "joystick", name: "Joystick (Bars)", type: "widget", component: JoystickWidget, minW: 4, minH: 4 },
@@ -32,8 +40,16 @@ export const components: DashboardComponent[] = [
   { id: "kinova-view", name: "Kinova 3D / IK Target", type: "widget", component: KinovaViewWidget, minW: 6, minH: 5 },
   { id: "kinova-controls", name: "Kinova Manual / IK", type: "widget", component: KinovaControlsWidget, minW: 7, minH: 6 },
   { id: "gamepad", name: "Xbox Controller", type: "widget", component: GamepadWidget, minW: 5, minH: 4 },
+  { id: "system-stats", name: "System Stats", type: "widget", component: SystemStatsWidget, minW: 5, minH: 5 },
   { id: "status", name: "Status", type: "navlet", component: StatusNavlet },
   { id: "workspaces", name: "Workspaces", type: "navlet", component: WorkspacesNavlet },
+  { id: "temperature", name: "Temperature", type: "navlet", component: TemperatureNavlet },
+  { id: "cpu", name: "CPU", type: "navlet", component: CpuNavlet },
+  { id: "gpu", name: "GPU", type: "navlet", component: GpuNavlet },
+  { id: "memory", name: "Memory", type: "navlet", component: MemoryNavlet },
+  { id: "storage", name: "Storage", type: "navlet", component: StorageNavlet },
+  { id: "disk-io", name: "Disk I/O", type: "navlet", component: DiskIoNavlet },
+  { id: "uptime", name: "Uptime", type: "navlet", component: UptimeNavlet },
 ]
 
 // Each workspace is 12 x 6 cells (the canvas is 3 x 2 workspaces). Every widget sits entirely

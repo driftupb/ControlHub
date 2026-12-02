@@ -17,6 +17,7 @@ export type FullConfig = {
   zed: { enabled: boolean; python: string; settings: Record<string, Record<string, string | number | boolean>>; mount_configured: boolean; mount_translation: number[]; mount_rotation_deg: number[] };
   oak: { enabled: boolean; python: string; fps: number; cameras: { name: string; mxid: string; rotate_180: boolean }[] };
   gamepad: GamepadConfig;
+  system: { warm_c: number; hot_c: number; critical_c: number; storage_mounts: string[] };
 }
 
 export async function request<T>(
