@@ -173,13 +173,103 @@
     androidApp = isTauri() && /Android/i.test(navigator.userAgent)
     pollForUpdate()
     polling = setInterval(pollForUpdate, 600_000)
+    const compactQuery = window.matchMedia("(max-width: 520px)")
+    const syncCompact = () => {
+      compact = compactQuery.matches
+      if (!compact) hideBar()
+    }
+    syncCompact()
+    compactQuery.addEventListener("change", syncCompact)
+    return () => compactQuery.removeEventListener("change", syncCompact)
   })
 
   onDestroy(() => {
     if (polling) clearInterval(polling)
     if (progressPolling) clearInterval(progressPolling)
+    if (hideTimer) clearTimeout(hideTimer)
   })
+
+  function onWindowPointerDown(e: PointerEvent) {
+    if (!compact || !revealed || overlayOpen || showSettings) return
+    const target = e.target as Element | null
+    if (target?.closest?.("nav, [data-topbar-handle]")) return
+    hideBar()
+  }
+
+  function onHandleSwipe(e: PointerEvent) {
+    if (handleSwipeStartY === null) return
+    handleSwiped = e.clientY - handleSwipeStartY > SWIPE_PX
+    if (handleSwiped) reveal()
+    handleSwipeStartY = null
+  }
+
+  function onHandleClick() {
+    if (handleSwiped) {
+      handleSwiped = false
+      return
+    }
+    revealed ? hideBar() : reveal()
+  }
   let showSettings = $state(false)
+
+  const HIDE_DELAY_MS = 3000
+  const SWIPE_PX = 24
+  let compact = $state(false)
+  let revealed = $state(false)
+  let overlayOpen = $state(false)
+  let hideTimer: ReturnType<typeof setTimeout> | null = null
+  let handleSwipeStartY: number | null = null
+  let handleSwiped = false
+  let navSwipeStartY: number | null = null
+  let seenUnread = global.unreadNotifications
+  let barCollapsed = $derived(compact && !revealed)
+
+  function scheduleHide() {
+    if (hideTimer) clearTimeout(hideTimer)
+    hideTimer = setTimeout(() => {
+      hideTimer = null
+      if (overlayOpen || showSettings) return scheduleHide()
+      revealed = false
+    }, HIDE_DELAY_MS)
+  }
+
+  function reveal() {
+    if (!compact) return
+    revealed = true
+    scheduleHide()
+  }
+
+  function hideBar() {
+    if (hideTimer) clearTimeout(hideTimer)
+    hideTimer = null
+    revealed = false
+  }
+
+  function onNavPointerDown(e: PointerEvent) {
+    navSwipeStartY = e.clientY
+    if (revealed) scheduleHide()
+  }
+
+  function onNavPointerUp(e: PointerEvent) {
+    if (navSwipeStartY === null) return
+    const dy = e.clientY - navSwipeStartY
+    navSwipeStartY = null
+    if (compact && dy < -SWIPE_PX && !overlayOpen && !showSettings) hideBar()
+  }
+
+  $effect(() => {
+    if (roverConnection.state === "offline") reveal()
+  })
+
+  $effect(() => {
+    if (updateAvailable) reveal()
+  })
+
+  $effect(() => {
+    const unread = global.unreadNotifications
+    if (unread > seenUnread) reveal()
+    seenUnread = unread
+  })
 
   let showVersionWarning = $derived(
     !versionDismissed &&
@@ -218,7 +308,33 @@
   }
 </script>
 
-<nav>
+<svelte:window onpointerdown={onWindowPointerDown} />
+
+{#if compact}
+  <div
+    class="topbar-handle"
+    data-topbar-handle
+    role="button"
+    tabindex="0"
+    aria-label={revealed ? "Hide top bar" : "Show top bar"}
+    aria-expanded={revealed}
+    onclick={onHandleClick}
+    onkeydown={(e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault()
+        revealed ? hideBar() : reveal()
+      }
+    }}
+    onpointerdown={(e) => (handleSwipeStartY = e.clientY)}
+    onpointerup={onHandleSwipe}
+    onpointercancel={() => (handleSwipeStartY = null)}
+  >
+    <span class="grab"></span>
+  </div>
+{/if}
+
+<div class="topbar-collapse" class:collapsed={barCollapsed} inert={barCollapsed}>
+<nav onpointerdown={onNavPointerDown} onpointerup={onNavPointerUp} onpointercancel={() => (navSwipeStartY = null)}>
   <div class="drag-area">
     <a href="/" aria-label="Dashboard home">
       <Panels />
@@ -258,6 +374,7 @@
 
       <Overlay
         triggerStyle="display: flex;justify-content: center;align-items: center;"
+        onStateChange={(isOpen) => (overlayOpen = isOpen)}
       >
         {#snippet trigger()}
           <span
@@ -293,6 +410,7 @@
       <Overlay
         triggerStyle="display: flex;justify-content: center;align-items: center;"
         onStateChange={(isOpen) => {
+          overlayOpen = isOpen
           if (isOpen) global.notificationsManager.markAllRead()
         }}
       >
@@ -325,7 +443,10 @@
         {/snippet}
       </Overlay>
 
-      <Overlay triggerStyle="display: flex;justify-content: center;align-items: center;">
+      <Overlay
+        triggerStyle="display: flex;justify-content: center;align-items: center;"
+        onStateChange={(isOpen) => (overlayOpen = isOpen)}
+      >
         {#snippet trigger()}
           <span class="topbar-icon" aria-label="Presets">
             <IconSlidersHorizontalRegular />
@@ -432,6 +553,7 @@
     </div>
   </div>
 </nav>
+</div>
 
 <SettingsOverlay show={showSettings} onclose={() => (showSettings = false)} />
 <ConfirmDialog />
@@ -718,6 +840,54 @@
   .right-section:only-child,
   .right-section:not(:first-child) {
     margin-left: auto;
+  }
+  .topbar-collapse {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 220ms ease;
+    min-height: 0;
+  }
+  .topbar-collapse > nav {
+    min-height: 0;
+  }
+  .topbar-collapse.collapsed {
+    grid-template-rows: 0fr;
+  }
+  .topbar-collapse.collapsed > nav {
+    border-width: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .topbar-handle {
+    display: none;
+  }
+  @media (max-width: 520px) {
+    .topbar-handle {
+      display: grid;
+      place-items: center;
+      height: 14px;
+      margin: var(--gutter) var(--gutter) 0;
+      border-radius: 0.55rem;
+      cursor: pointer;
+      touch-action: none;
+    }
+    .grab {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--borderStrong);
+    }
+    .topbar-handle:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .topbar-collapse {
+      transition: none;
+    }
   }
   /* Phone: the logo and the icons share the first row; the navlets wrap to a second row beneath them. */
   @media (max-width: 520px) {
