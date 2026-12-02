@@ -57,7 +57,15 @@ export const components: DashboardComponent[] = [
 export const templates: Template[] = [
   {
     name: "Rover Overview",
-    navlets: [{ navletID: "status" }, { navletID: "workspaces" }],
+    navlets: [
+      { navletID: "status" },
+      { navletID: "workspaces" },
+      { navletID: "temperature" },
+      { navletID: "cpu" },
+      { navletID: "gpu" },
+      { navletID: "memory" },
+      { navletID: "storage" },
+    ],
     widgets: [
       { x: 0, y: 0, w: 4, h: 6, widgets: [{ widgetID: "joystick" }] },
       { x: 4, y: 0, w: 8, h: 6, widgets: [{ widgetID: "minimap" }] },
@@ -74,7 +82,15 @@ export const templates: Template[] = [
   },
   {
     name: "Arm and Sensors",
-    navlets: [{ navletID: "status" }, { navletID: "workspaces" }],
+    navlets: [
+      { navletID: "status" },
+      { navletID: "workspaces" },
+      { navletID: "temperature" },
+      { navletID: "cpu" },
+      { navletID: "gpu" },
+      { navletID: "memory" },
+      { navletID: "storage" },
+    ],
     widgets: [
       { x: 0, y: 0, w: 6, h: 6, widgets: [{ widgetID: "kinova-view" }] },
       { x: 6, y: 0, w: 6, h: 6, widgets: [{ widgetID: "d435-camera" }] },
@@ -90,7 +106,15 @@ export const templates: Template[] = [
   },
   {
     name: "Driving Focus",
-    navlets: [{ navletID: "status" }, { navletID: "workspaces" }],
+    navlets: [
+      { navletID: "status" },
+      { navletID: "workspaces" },
+      { navletID: "temperature" },
+      { navletID: "cpu" },
+      { navletID: "gpu" },
+      { navletID: "memory" },
+      { navletID: "storage" },
+    ],
     widgets: [
       { x: 0, y: 0, w: 6, h: 6, widgets: [{ widgetID: "joystick" }] },
       { x: 6, y: 0, w: 6, h: 6, widgets: [{ widgetID: "minimap" }] },
