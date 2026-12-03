@@ -1,15 +1,15 @@
 {
-  "version": "0.2.3",
-  "notes": "https://github.com/pulsarupb/ControlHub/releases/tag/v0.2.3",
-  "pub_date": "2026-12-02T15:34:28Z",
+  "version": "0.2.4",
+  "notes": "https://github.com/pulsarupb/ControlHub/releases/tag/v0.2.4",
+  "pub_date": "2026-12-03T01:14:38Z",
   "platforms": {
     "linux-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTNjdub0NpanhvWE5kNnIyRFR6cnpQMDdLclR5N0lrN3JFZnM1YUdOVnVkQkZuNjBIM0dleEd3Zyt2NDdIbjBjYTJNazRuaVJFVTRlOTkxaGRnTXcwSHdTT2JZNUFwWnc0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MjI1NDY0CWZpbGU6UGFuZWxzIEVSQyBFZGl0aW9uXzAuMi4zX2FtZDY0LkFwcEltYWdlCXZlcnNpb246MC4yLjMKMlNmMGhnOUVQY3ZnNjU5N0F1eHFDTlNLaUVMZGxDdjJpRmV5K1AwczJsS1o0WnJCV1VBLzVYbWUwTlpLMFJGeGJWaDB1TnpFM0FwdmkxS2hZcThnRGc9PQo=",
-      "url": "https://github.com/pulsarupb/ControlHub/releases/download/v0.2.3/Panels.ERC.Edition_0.2.3_amd64.AppImage"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTNjdub0NpanhvWE80Y2Q0UkE3Q0N6clBEQVpFVE1PeTc4VVNGMWZiSkRKVDlvWUlQQWdKYTZ3QVZLcmpCM0VRNkhROW1MeEhJWmg2SHJMT1UzdjZRS3o0Ukp5bUovN0FzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MjYwMzMyCWZpbGU6UGFuZWxzIEVSQyBFZGl0aW9uXzAuMi40X2FtZDY0LkFwcEltYWdlCXZlcnNpb246MC4yLjQKTk1jZW9xQjQ3Q0UrU2c5a0NPYU0ycnNrWkF3Tms2eTZSaUxVSHFKUUozODVEOEg3Q005R05kNytFM3QzY1puVFRkdFhINW9nTVJaczNxTTMvN2ZkQlE9PQo=",
+      "url": "https://github.com/pulsarupb/ControlHub/releases/download/v0.2.4/Panels.ERC.Edition_0.2.4_amd64.AppImage"
     },
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTNjdub0NpanhvWE54THRuUW9FckdtZ0xKSlBmU1FuSVhHTVBkNWxqUFRrWERvcU9MTFVWNDl1bGFnMWJJclZNbDJLRy9yaWhoaWErWEJDMUNjeTNrdHhFczM0a1IxSXdvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MjI1NDkyCWZpbGU6UGFuZWxzIEVSQyBFZGl0aW9uXzAuMi4zX3g2NF9lbi1VUy5tc2kJdmVyc2lvbjowLjIuMwpJYksyTXNyZy95c0UvaG51QnpFeU0xVzhoS0JYOHRoTTNDMTNoaUt5YWNYY0czdnQ0SFR5VG4wcFVTQVJ2OUw1L0ZPeUZCQldmajFTa2ZnZk5lNWdCdz09Cg==",
-      "url": "https://github.com/pulsarupb/ControlHub/releases/download/v0.2.3/Panels.ERC.Edition_0.2.3_x64_en-US.msi"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTNjdub0NpanhvWENacG1GTW9SMExpWGo0bmhaRTAxMStoTFVZeTZuTnpoelJTemp0SkplVW1iZS9sZDF5aDNtMCtYczhEbzZVa3Q1eXdBeXk5V1BMUjJVU2t5Tm5zQnc0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MjYwMzg5CWZpbGU6UGFuZWxzIEVSQyBFZGl0aW9uXzAuMi40X3g2NF9lbi1VUy5tc2kJdmVyc2lvbjowLjIuNAovV2hrWkI3MkxObXpOaWJuK1B2UkM3QXhvYjhBL0IvMGQrcytJOVFFakRyS2tTU21tWUNONTdFVnh2dlJKdnlJbmtiVWNBekFiaC9rVW5MNFR1aWxEdz09Cg==",
+      "url": "https://github.com/pulsarupb/ControlHub/releases/download/v0.2.4/Panels.ERC.Edition_0.2.4_x64_en-US.msi"
     }
   }
 }

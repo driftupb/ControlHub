@@ -1,9 +1,9 @@
 {
-  "version": "0.2.3",
-  "versionCode": 2003,
-  "apkUrl": "https://github.com/pulsarupb/ControlHub/releases/download/v0.2.3/Panels-ERC-Edition-Android-ARM64-v0.2.3.apk",
-  "sha256": "2b97427326a352eb59f173af7f59ec7dfb3e113ff0b03e40c15d4bb73014ff6f",
+  "version": "0.2.4",
+  "versionCode": 2004,
+  "apkUrl": "https://github.com/pulsarupb/ControlHub/releases/download/v0.2.4/Panels-ERC-Edition-Android-ARM64-v0.2.4.apk",
+  "sha256": "94b669da59d1d19a4fa2f0b3999bb68a467ffaa45834f64954b75ecc52a0bf62",
   "signingCertificateSha256": "a24bdc2d6c31c82dd022890e008c64aa66e4bba88e51fb5901286300a15b5f15",
-  "releasePageUrl": "https://github.com/pulsarupb/ControlHub/releases/tag/v0.2.3",
-  "notes": "Panels ERC Edition standard Android update 0.2.3"
+  "releasePageUrl": "https://github.com/pulsarupb/ControlHub/releases/tag/v0.2.4",
+  "notes": "Panels ERC Edition standard Android update 0.2.4"
 }
