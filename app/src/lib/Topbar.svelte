@@ -10,6 +10,8 @@
   import Navlets from "./navlets/Navlets.svelte"
 
   import IconBellRegular from "phosphor-icons-svelte/IconBellRegular.svelte"
+  import IconCaretDownRegular from "phosphor-icons-svelte/IconCaretDownRegular.svelte"
+  import IconCaretUpRegular from "phosphor-icons-svelte/IconCaretUpRegular.svelte"
   import IconCopyRegular from "phosphor-icons-svelte/IconCopyRegular.svelte"
   import IconGearSixRegular from "phosphor-icons-svelte/IconGearSixRegular.svelte"
   import IconPlusRegular from "phosphor-icons-svelte/IconPlusRegular.svelte"
@@ -173,14 +175,6 @@
     androidApp = isTauri() && /Android/i.test(navigator.userAgent)
     pollForUpdate()
     polling = setInterval(pollForUpdate, 600_000)
-    const compactQuery = window.matchMedia(COMPACT_QUERY)
-    const syncCompact = () => {
-      compact = compactQuery.matches
-      if (!compact) hideBar()
-    }
-    syncCompact()
-    compactQuery.addEventListener("change", syncCompact)
-    return () => compactQuery.removeEventListener("change", syncCompact)
   })
 
   onDestroy(() => {
@@ -212,10 +206,24 @@
   }
   let showSettings = $state(false)
 
-  const COMPACT_QUERY = "(max-width: 520px), (pointer: coarse) and (max-height: 600px)"
+  let toggleEl: HTMLElement | undefined = $state()
+  let floatingRight = $state(0)
+
+  function measureToggle() {
+    if (!toggleEl) return
+    floatingRight = document.documentElement.clientWidth - toggleEl.getBoundingClientRect().right
+  }
+
+  $effect(() => {
+    revealed
+    measureToggle()
+    window.addEventListener("resize", measureToggle)
+    return () => window.removeEventListener("resize", measureToggle)
+  })
+
   const HIDE_DELAY_MS = 3000
   const SWIPE_PX = 24
-  let compact = $state(false)
+  let compact = $state(true)
   let revealed = $state(false)
   let overlayOpen = $state(false)
   let hideTimer: ReturnType<typeof setTimeout> | null = null
@@ -311,31 +319,8 @@
 
 <svelte:window onpointerdown={onWindowPointerDown} />
 
-{#if compact}
-  <div
-    class="topbar-handle"
-    data-topbar-handle
-    role="button"
-    tabindex="0"
-    aria-label={revealed ? "Hide top bar" : "Show top bar"}
-    aria-expanded={revealed}
-    onclick={onHandleClick}
-    onkeydown={(e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault()
-        revealed ? hideBar() : reveal()
-      }
-    }}
-    onpointerdown={(e) => (handleSwipeStartY = e.clientY)}
-    onpointerup={onHandleSwipe}
-    onpointercancel={() => (handleSwipeStartY = null)}
-  >
-    <span class="grab"></span>
-  </div>
-{/if}
-
-<div class="topbar-collapse" class:collapsed={barCollapsed} inert={barCollapsed}>
-<nav onpointerdown={onNavPointerDown} onpointerup={onNavPointerUp} onpointercancel={() => (navSwipeStartY = null)}>
+<div class="topbar-collapse" class:collapsed={barCollapsed}>
+<nav inert={barCollapsed && !compact} onpointerdown={onNavPointerDown} onpointerup={onNavPointerUp} onpointercancel={() => (navSwipeStartY = null)}>
   <div class="drag-area">
     <a href="/" aria-label="Dashboard home">
       <Panels />
@@ -551,10 +536,42 @@
       >
         <IconGearSixRegular />
       </span>
+
+      {#if compact}
+        <button
+          class="topbar-icon topbar-toggle"
+          data-topbar-handle
+          bind:this={toggleEl}
+          aria-label={revealed ? "Hide top bar" : "Show top bar"}
+          aria-expanded={revealed}
+          onclick={onHandleClick}
+          onpointerdown={(e) => (handleSwipeStartY = e.clientY)}
+          onpointerup={onHandleSwipe}
+          onpointercancel={() => (handleSwipeStartY = null)}
+        >
+          {#if revealed}<IconCaretUpRegular />{:else}<IconCaretDownRegular />{/if}
+        </button>
+      {/if}
     </div>
   </div>
 </nav>
 </div>
+
+{#if compact && barCollapsed}
+  <button
+    class="topbar-handle-floating"
+    data-topbar-handle
+    style="right: {floatingRight}px"
+    aria-label="Show top bar"
+    aria-expanded="false"
+    onclick={onHandleClick}
+    onpointerdown={(e) => (handleSwipeStartY = e.clientY)}
+    onpointerup={onHandleSwipe}
+    onpointercancel={() => (handleSwipeStartY = null)}
+  >
+    <IconCaretDownRegular />
+  </button>
+{/if}
 
 <SettingsOverlay show={showSettings} onclose={() => (showSettings = false)} />
 <ConfirmDialog />
@@ -843,13 +860,18 @@
     margin-left: auto;
   }
   .topbar-collapse {
+    position: relative;
     display: grid;
     grid-template-rows: 1fr;
-    transition: grid-template-rows 220ms ease;
+    transition: grid-template-rows 130ms ease;
     min-height: 0;
   }
   .topbar-collapse > nav {
     min-height: 0;
+    transition:
+      border-width 130ms ease,
+      margin 130ms ease,
+      padding 130ms ease;
   }
   .topbar-collapse.collapsed {
     grid-template-rows: 0fr;
@@ -861,32 +883,49 @@
     padding-top: 0;
     padding-bottom: 0;
   }
-  .topbar-handle {
-    display: none;
+  .topbar-toggle {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
   }
-  @media (max-width: 520px), (pointer: coarse) and (max-height: 600px) {
-    .topbar-handle {
-      margin: 2px 25px 0 75px;
-      height: 12px;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      touch-action: none;
-    }
-    .grab {
-      width: 100%;
-      height: 3px;
-      border-radius: 999px;
-      background: var(--borderStrong);
-    }
-    .topbar-handle:focus-visible {
-      outline: 2px solid var(--primary);
-      outline-offset: 2px;
-    }
+  .topbar-toggle:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .topbar-collapse {
-      transition: none;
+  .topbar-handle-floating {
+    position: fixed;
+    top: var(--gutter);
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--bgMedium);
+    border: 1px solid var(--border);
+    color: var(--textMuted);
+    font-size: 0.9rem;
+    cursor: pointer;
+    touch-action: none;
+    animation: handle-drop 160ms ease-out 130ms both;
+  }
+  .topbar-handle-floating:hover {
+    color: var(--text);
+  }
+  .topbar-handle-floating:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  @keyframes handle-drop {
+    from {
+      transform: translateY(-48px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
     }
   }
   /* Phone: the logo and the icons share the first row; the navlets wrap to a second row beneath them. */

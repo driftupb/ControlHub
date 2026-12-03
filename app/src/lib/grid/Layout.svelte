@@ -125,8 +125,11 @@ import TemplatesChoose from "./TemplatesChoose.svelte"
       })
     }
     window.addEventListener("resize", handler)
+    const observer = new ResizeObserver(handler)
+    observer.observe(viewport)
     return () => {
       if (frame !== null) cancelAnimationFrame(frame)
+      observer.disconnect()
       window.removeEventListener("resize", handler)
       bindWorkspaceViewport(null)
     }
