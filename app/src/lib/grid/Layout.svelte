@@ -257,15 +257,8 @@ import TemplatesChoose from "./TemplatesChoose.svelte"
     overscroll-behavior: contain;
     scrollbar-width: none;
     -ms-overflow-style: none;
-    /* Horizontal swipes stay with the pointer handlers (workspace moves); vertical pans scroll the workspace on short touch screens. */
+    /* Swipes stay with the pointer handlers so every drag moves by whole workspaces, never by pixels. */
     touch-action: none;
-  }
-  @media (pointer: coarse) and (max-height: 600px) {
-    .wrapper {
-      overflow-x: hidden;
-      overflow-y: auto;
-      touch-action: pan-y;
-    }
   }
   .wrapper::-webkit-scrollbar { display: none; }
   .wrapper.preview {
