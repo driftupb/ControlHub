@@ -178,30 +178,8 @@
   onDestroy(() => {
     if (polling) clearInterval(polling)
     if (progressPolling) clearInterval(progressPolling)
-    if (hideTimer) clearTimeout(hideTimer)
   })
 
-  function onWindowPointerDown(e: PointerEvent) {
-    if (!compact || !revealed || overlayOpen || showSettings) return
-    const target = e.target as Element | null
-    if (target?.closest?.("nav, [data-topbar-handle]")) return
-    hideBar()
-  }
-
-  function onHandleSwipe(e: PointerEvent) {
-    if (handleSwipeStartY === null) return
-    handleSwiped = e.clientY - handleSwipeStartY > SWIPE_PX
-    if (handleSwiped) reveal()
-    handleSwipeStartY = null
-  }
-
-  function onHandleClick() {
-    if (handleSwiped) {
-      handleSwiped = false
-      return
-    }
-    revealed ? hideBar() : reveal()
-  }
   let showSettings = $state(false)
 
   let toggleEl: HTMLElement | undefined = $state()
@@ -219,64 +197,8 @@
     return () => window.removeEventListener("resize", measureToggle)
   })
 
-  const HIDE_DELAY_MS = 3000
-  const SWIPE_PX = 24
-  let compact = $state(true)
-  let revealed = $state(false)
-  let overlayOpen = $state(false)
-  let hideTimer: ReturnType<typeof setTimeout> | null = null
-  let handleSwipeStartY: number | null = null
-  let handleSwiped = false
-  let navSwipeStartY: number | null = null
-  let seenUnread = global.unreadNotifications
-  let barCollapsed = $derived(compact && !revealed)
-
-  function scheduleHide() {
-    if (hideTimer) clearTimeout(hideTimer)
-    hideTimer = setTimeout(() => {
-      hideTimer = null
-      if (overlayOpen || showSettings) return scheduleHide()
-      revealed = false
-    }, HIDE_DELAY_MS)
-  }
-
-  function reveal() {
-    if (!compact) return
-    revealed = true
-    scheduleHide()
-  }
-
-  function hideBar() {
-    if (hideTimer) clearTimeout(hideTimer)
-    hideTimer = null
-    revealed = false
-  }
-
-  function onNavPointerDown(e: PointerEvent) {
-    navSwipeStartY = e.clientY
-    if (revealed) scheduleHide()
-  }
-
-  function onNavPointerUp(e: PointerEvent) {
-    if (navSwipeStartY === null) return
-    const dy = e.clientY - navSwipeStartY
-    navSwipeStartY = null
-    if (compact && dy < -SWIPE_PX && !overlayOpen && !showSettings) hideBar()
-  }
-
-  $effect(() => {
-    if (roverConnection.state === "offline") reveal()
-  })
-
-  $effect(() => {
-    if (updateAvailable) reveal()
-  })
-
-  $effect(() => {
-    const unread = global.unreadNotifications
-    if (unread > seenUnread) reveal()
-    seenUnread = unread
-  })
+  let revealed = $state(true)
+  let barCollapsed = $derived(!revealed)
 
   let showVersionWarning = $derived(
     !versionDismissed &&
@@ -292,10 +214,8 @@
 
 </script>
 
-<svelte:window onpointerdown={onWindowPointerDown} />
-
 <div class="topbar-collapse" class:collapsed={barCollapsed}>
-<nav inert={barCollapsed && !compact} onpointerdown={onNavPointerDown} onpointerup={onNavPointerUp} onpointercancel={() => (navSwipeStartY = null)}>
+<nav inert={barCollapsed}>
   <div class="drag-area">
     <a href="/" aria-label="Dashboard home">
       <Panels />
@@ -335,7 +255,6 @@
 
       <Overlay
         triggerStyle="display: flex;justify-content: center;align-items: center;"
-        onStateChange={(isOpen) => (overlayOpen = isOpen)}
       >
         {#snippet trigger()}
           <span
@@ -354,7 +273,6 @@
       <Overlay
         triggerStyle="display: flex;justify-content: center;align-items: center;"
         onStateChange={(isOpen) => {
-          overlayOpen = isOpen
           if (isOpen) global.notificationsManager.markAllRead()
         }}
       >
@@ -389,7 +307,6 @@
 
       <Overlay
         triggerStyle="display: flex;justify-content: center;align-items: center;"
-        onStateChange={(isOpen) => (overlayOpen = isOpen)}
       >
         {#snippet trigger()}
           <span class="topbar-icon" aria-label="Presets">
@@ -495,37 +412,27 @@
         <IconGearSixRegular />
       </span>
 
-      {#if compact}
-        <button
-          class="topbar-icon topbar-toggle"
-          data-topbar-handle
-          bind:this={toggleEl}
-          aria-label={revealed ? "Hide top bar" : "Show top bar"}
-          aria-expanded={revealed}
-          onclick={onHandleClick}
-          onpointerdown={(e) => (handleSwipeStartY = e.clientY)}
-          onpointerup={onHandleSwipe}
-          onpointercancel={() => (handleSwipeStartY = null)}
-        >
-          {#if revealed}<IconCaretUpRegular />{:else}<IconCaretDownRegular />{/if}
-        </button>
-      {/if}
+      <button
+        class="topbar-icon topbar-toggle"
+        bind:this={toggleEl}
+        aria-label={revealed ? "Hide top bar" : "Show top bar"}
+        aria-expanded={revealed}
+        onclick={() => (revealed = !revealed)}
+      >
+        {#if revealed}<IconCaretUpRegular />{:else}<IconCaretDownRegular />{/if}
+      </button>
     </div>
   </div>
 </nav>
 </div>
 
-{#if compact && barCollapsed}
+{#if barCollapsed}
   <button
     class="topbar-handle-floating"
-    data-topbar-handle
     style="right: {floatingRight}px"
     aria-label="Show top bar"
     aria-expanded="false"
-    onclick={onHandleClick}
-    onpointerdown={(e) => (handleSwipeStartY = e.clientY)}
-    onpointerup={onHandleSwipe}
-    onpointercancel={() => (handleSwipeStartY = null)}
+    onclick={() => (revealed = true)}
   >
     <IconCaretDownRegular />
   </button>
