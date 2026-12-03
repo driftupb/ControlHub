@@ -728,15 +728,15 @@
     position: relative;
     display: grid;
     grid-template-rows: 1fr;
-    transition: grid-template-rows 130ms ease;
+    transition: grid-template-rows 220ms ease;
     min-height: 0;
   }
   .topbar-collapse > nav {
     min-height: 0;
     transition:
-      border-width 130ms ease,
-      margin 130ms ease,
-      padding 130ms ease;
+      border-width 220ms ease,
+      margin 220ms ease,
+      padding 220ms ease;
   }
   .topbar-collapse.collapsed {
     grid-template-rows: 0fr;
@@ -774,7 +774,7 @@
     font-size: 0.9rem;
     cursor: pointer;
     touch-action: none;
-    animation: handle-drop 160ms ease-out 130ms both;
+    animation: handle-drop 200ms ease-out 220ms both;
   }
   .topbar-handle-floating:hover {
     color: var(--text);
