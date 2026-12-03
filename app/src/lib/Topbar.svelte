@@ -18,7 +18,6 @@
   import IconRobotRegular from "phosphor-icons-svelte/IconRobotRegular.svelte"
   import IconSlidersHorizontalRegular from "phosphor-icons-svelte/IconSlidersHorizontalRegular.svelte"
   import IconTrashRegular from "phosphor-icons-svelte/IconTrashRegular.svelte"
-  import IconMonitorArrowUpRegular from "phosphor-icons-svelte/IconMonitorArrowUpRegular.svelte"
   import { getContext } from "svelte"
   import type { Manager } from "./grid/widgets.svelte"
   import TemplateMiniature from "./grid/TemplateMiniature.svelte"
@@ -33,7 +32,6 @@
   import { relaunch } from "@tauri-apps/plugin-process"
   import { isTauri } from "@tauri-apps/api/core"
   import { androidUpdater, type AndroidUpdateCheck } from "$lib/android-updater"
-  import { WebviewWindow } from "@tauri-apps/api/webviewWindow"
   import { onMount, onDestroy } from "svelte"
   import ConfirmDialog from "$lib/ui/ConfirmDialog.svelte"
   import { confirmDelete } from "$lib/ui/confirm.svelte"
@@ -292,29 +290,6 @@
   )
   let jsonPreset = $state("")
 
-  const kasmDesktopUrl = $derived.by(() => {
-    try {
-      const url = new URL(roverConnection.baseUrl)
-      return `http://${url.hostname}:6901/`
-    } catch {
-      return "http://10.42.0.1:6901/"
-    }
-  })
-
-  function openKasmDesktop() {
-    try {
-      const w = new WebviewWindow("kasm-desktop", {
-        url: kasmDesktopUrl,
-        title: "Rover Desktop",
-        width: 1280,
-        height: 820,
-        resizable: true,
-      })
-      w.once("tauri://error", (e) => console.error("Failed to open Kasm desktop", e))
-    } catch {
-      window.open(kasmDesktopUrl, "_blank")
-    }
-  }
 </script>
 
 <svelte:window onpointerdown={onWindowPointerDown} />
@@ -375,23 +350,6 @@
           <RoverConnectionOverlay />
         {/snippet}
       </Overlay>
-
-      <span
-        class="topbar-icon"
-        class:online={roverConnection.state === "online"}
-        aria-label="Open rover desktop"
-        role="button"
-        tabindex="0"
-        onclick={openKasmDesktop}
-        onkeydown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault()
-            openKasmDesktop()
-          }
-        }}
-      >
-        <IconMonitorArrowUpRegular />
-      </span>
 
       <Overlay
         triggerStyle="display: flex;justify-content: center;align-items: center;"
