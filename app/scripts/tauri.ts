@@ -41,7 +41,7 @@ function powershell(command: string[]) {
   return ["/bin/bash", "-lc", command.map(shellQuote).join(" ")];
 }
 
-const projectName = "panels-erc-edition";
+const projectName = "panels-bfmc-edition";
 
 async function installSwitchInputActivityBridge() {
   const root = "src-tauri/gen/android/app/src/main/java";
