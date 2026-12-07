@@ -6,7 +6,7 @@ class BfmcDriveController {
   // Normalized -1..1 demands
   throttle = $state(0)
   steering = $state(0)
-  speedCap = $state(35) // cm/s (car max is 50 cm/s)
+  speedCap = $state(50) // cm/s (car max is 50 cm/s)
   activeSource = $state<DriveSource>(null)
   braking = $state(false)
 
@@ -45,6 +45,10 @@ class BfmcDriveController {
     }
     this.keys.clear()
     this.releaseAll()
+  }
+
+  setSpeedCap(cap: number) {
+    this.speedCap = Math.max(10, Math.min(50, Math.round(cap)))
   }
 
   setJoystick(throttle: number, steering: number) {
@@ -120,8 +124,10 @@ class BfmcDriveController {
     }
     if (this.braking) return
 
-    const speed = this.targetSpeed
-    const steer = this.targetSteer
+    const speed = Math.round(this.throttle * this.speedCap)
+    const { left, right } = bfmc.steeringLimits
+    const limit = this.steering < 0 ? Math.abs(left) : Math.abs(right)
+    const steer = Math.round(this.steering * limit)
     if (speed !== this.lastSentSpeed) {
       bfmc.setSpeed(speed)
       this.lastSentSpeed = speed

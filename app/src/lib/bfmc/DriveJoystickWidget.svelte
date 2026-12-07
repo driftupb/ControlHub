@@ -104,7 +104,9 @@
           min="10"
           max="50"
           step="5"
-          bind:value={bfmcDrive.speedCap}
+          value={bfmcDrive.speedCap}
+          oninput={e => bfmcDrive.setSpeedCap(Number(e.currentTarget.value))}
+          onchange={e => bfmcDrive.setSpeedCap(Number(e.currentTarget.value))}
         />
       </label>
       <button class="brake-btn" onclick={() => bfmcDrive.brakeNow()}>
