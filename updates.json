@@ -1,15 +1,15 @@
 {
-  "version": "0.2.4",
-  "notes": "https://github.com/pulsarupb/ControlHub/releases/tag/v0.2.4",
-  "pub_date": "2026-12-03T01:14:38Z",
+  "version": "0.1.0",
+  "notes": "https://github.com/pulsarupb/ControlHub/releases/tag/bfmc-v0.1.0",
+  "pub_date": "2026-12-07T15:36:29Z",
   "platforms": {
     "linux-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTNjdub0NpanhvWE80Y2Q0UkE3Q0N6clBEQVpFVE1PeTc4VVNGMWZiSkRKVDlvWUlQQWdKYTZ3QVZLcmpCM0VRNkhROW1MeEhJWmg2SHJMT1UzdjZRS3o0Ukp5bUovN0FzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MjYwMzMyCWZpbGU6UGFuZWxzIEVSQyBFZGl0aW9uXzAuMi40X2FtZDY0LkFwcEltYWdlCXZlcnNpb246MC4yLjQKTk1jZW9xQjQ3Q0UrU2c5a0NPYU0ycnNrWkF3Tms2eTZSaUxVSHFKUUozODVEOEg3Q005R05kNytFM3QzY1puVFRkdFhINW9nTVJaczNxTTMvN2ZkQlE9PQo=",
-      "url": "https://github.com/pulsarupb/ControlHub/releases/download/v0.2.4/Panels.ERC.Edition_0.2.4_amd64.AppImage"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTNjdub0NpanhvWE1nZjVuMXBFakx6dzZTVHdEdENDQ1hMdjRmaDlsMlI2TFZySlFtMG93cmQwdlZocTNpbENsK1c2OERVL3J3dlE2VjVJYTZvSjBuSk1nZS9HMHBzRGc4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NjU3NjEwCWZpbGU6UGFuZWxzIEJGTUMgRWRpdGlvbl8wLjEuMF9hbWQ2NC5BcHBJbWFnZQl2ZXJzaW9uOjAuMS4wCmpzUzhXdm5qVEZUbm9VUkVJSUpxdldzMlI1dkV0UldPblhJcS9lbWZSZHhBUjl0eURVR1RHOGp6aTBEbDFUcjZra0wyODdhQmxwaWFCeC9hcUM0OEFRPT0K",
+      "url": "https://github.com/pulsarupb/ControlHub/releases/download/bfmc-v0.1.0/Panels.BFMC.Edition_0.1.0_amd64.AppImage"
     },
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTNjdub0NpanhvWENacG1GTW9SMExpWGo0bmhaRTAxMStoTFVZeTZuTnpoelJTemp0SkplVW1iZS9sZDF5aDNtMCtYczhEbzZVa3Q1eXdBeXk5V1BMUjJVU2t5Tm5zQnc0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MjYwMzg5CWZpbGU6UGFuZWxzIEVSQyBFZGl0aW9uXzAuMi40X3g2NF9lbi1VUy5tc2kJdmVyc2lvbjowLjIuNAovV2hrWkI3MkxObXpOaWJuK1B2UkM3QXhvYjhBL0IvMGQrcytJOVFFakRyS2tTU21tWUNONTdFVnh2dlJKdnlJbmtiVWNBekFiaC9rVW5MNFR1aWxEdz09Cg==",
-      "url": "https://github.com/pulsarupb/ControlHub/releases/download/v0.2.4/Panels.ERC.Edition_0.2.4_x64_en-US.msi"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTNjdub0NpanhvWExTd3VQOFRDcEhCVmg3NkFDRG5Kd3pFS256bVdxYXczRDB2SnU2aUZrSStkYW53eTYwQXlNY2ExKzBtNDUvVkNqUDJRM0xPMVhIbVo0aWJxZ2RnV2dRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NjU3NzMxCWZpbGU6UGFuZWxzIEJGTUMgRWRpdGlvbl8wLjEuMF94NjRfZW4tVVMubXNpCXZlcnNpb246MC4xLjAKUjljbHJ0U0thL1huMVhqZ1NSckR2WWNrNzhuQkExT0VwdzZDVGhRbkZXT1phb2dOZTVzbEFydmNhNDdyNlFtODNOS2xOWUtFZUM1ZVBYVzQvZzcvQkE9PQo=",
+      "url": "https://github.com/pulsarupb/ControlHub/releases/download/bfmc-v0.1.0/Panels.BFMC.Edition_0.1.0_x64_en-US.msi"
     }
   }
 }
