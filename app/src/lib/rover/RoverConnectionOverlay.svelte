@@ -339,6 +339,7 @@
   }
   .tabs {
     display: flex;
+    flex-shrink: 0;
     gap: 0;
     border-radius: 0.4rem;
     overflow: hidden;
