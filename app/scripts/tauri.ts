@@ -97,6 +97,24 @@ async function includeSwitchInputAndroidPlugin() {
   }
 }
 
+async function enforceAndroidCleartextTraffic() {
+  const manifestPath = "src-tauri/gen/android/app/src/main/AndroidManifest.xml";
+  if (!existsSync(manifestPath)) return;
+
+  const manifest = await Bun.file(manifestPath).text();
+  const applicationTag = manifest.match(/<application\b[^>]*>/)?.[0];
+  if (!applicationTag) {
+    throw new Error(`Could not find the application declaration in ${manifestPath}`);
+  }
+
+  const cleartextTag = applicationTag.includes("android:usesCleartextTraffic=")
+    ? applicationTag.replace(/android:usesCleartextTraffic="[^"]*"/, 'android:usesCleartextTraffic="true"')
+    : applicationTag.replace(/>$/, ' android:usesCleartextTraffic="true">');
+  if (cleartextTag !== applicationTag) {
+    await Bun.write(manifestPath, manifest.replace(applicationTag, cleartextTag));
+  }
+}
+
 async function enforceAndroidLandscapeOrientation() {
   const manifestPath = "src-tauri/gen/android/app/src/main/AndroidManifest.xml";
   if (!existsSync(manifestPath)) return;
@@ -402,6 +420,7 @@ if (args[0] === "dev" && isWsl()) {
       await installSwitchInputActivityBridge();
       await includeSwitchInputAndroidPlugin();
     }
+    await enforceAndroidCleartextTraffic();
     await enforceAndroidLandscapeOrientation();
     await enforceAndroidLocalNetworkPermission();
     if (args.includes("build")) {
@@ -421,6 +440,7 @@ if (args[0] === "dev" && isWsl()) {
           await installSwitchInputActivityBridge();
           await includeSwitchInputAndroidPlugin();
         }
+        await enforceAndroidCleartextTraffic();
         await enforceAndroidLandscapeOrientation();
         await enforceAndroidLocalNetworkPermission();
         await installAndroidAppIcons();

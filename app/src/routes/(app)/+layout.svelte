@@ -16,6 +16,7 @@
 
   $effect(() => {
     const baseUrl = roverConnection.baseUrl
+    void roverConnection.connectGeneration
     untrack(() => {
       rover.releaseJoystick()
       releaseArm()

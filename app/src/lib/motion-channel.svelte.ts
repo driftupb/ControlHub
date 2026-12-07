@@ -122,7 +122,7 @@ export class MotionChannel {
   constructor(private readonly callbacks: MotionChannelCallbacks) {}
 
   start(baseUrl: string): void {
-    if (this.started && this.currentBaseUrl === baseUrl && this.ws) return
+    if (this.started && this.currentBaseUrl === baseUrl && this.isOpen()) return
     this.stop()
     this.started = true
     this.currentBaseUrl = baseUrl

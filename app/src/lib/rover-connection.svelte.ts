@@ -60,6 +60,7 @@ class RoverConnection {
   isChecking = $state(false)
   serverVersion = $state<string | null>(null)
   robotMode = $state<"real" | "simulated" | null>(null)
+  connectGeneration = $state(0)
 
   roverSsid = $state("Pulsar-Rover")
 
@@ -122,6 +123,7 @@ class RoverConnection {
       this.robotMode = data.mode
       this.baseUrl = normalizedUrl
       this.draftUrl = normalizedUrl
+      this.connectGeneration += 1
       this.state = "online"
       this.message = "Rover healthcheck passed"
       this.latencyMs = latencyMs
