@@ -1,9 +1,9 @@
 {
-  "version": "0.1.0",
-  "versionCode": 1000,
-  "apkUrl": "https://github.com/pulsarupb/ControlHub/releases/download/bfmc-v0.1.0/Panels-BFMC-Switch-Android-ARM64-bfmc-v0.1.0.apk",
-  "sha256": "fc79ff4af316a4b5a71c7b6114c777d0974861dc3a6242dec586f9cd70e4595a",
+  "version": "0.1.1",
+  "versionCode": 1001,
+  "apkUrl": "https://github.com/pulsarupb/ControlHub/releases/download/bfmc-v0.1.1/Panels-BFMC-Switch-Android-ARM64-bfmc-v0.1.1.apk",
+  "sha256": "97427535be7e2cca8c09d452fab2eabe405cd8abf89f5f1ba42d37c58a3b0dba",
   "signingCertificateSha256": "a24bdc2d6c31c82dd022890e008c64aa66e4bba88e51fb5901286300a15b5f15",
-  "releasePageUrl": "https://github.com/pulsarupb/ControlHub/releases/tag/bfmc-v0.1.0",
-  "notes": "Panels BFMC Edition switch Android update 0.1.0"
+  "releasePageUrl": "https://github.com/pulsarupb/ControlHub/releases/tag/bfmc-v0.1.1",
+  "notes": "Panels BFMC Edition switch Android update 0.1.1"
 }
