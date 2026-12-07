@@ -1,9 +1,9 @@
 {
-  "version": "0.1.2",
-  "versionCode": 1002,
-  "apkUrl": "https://github.com/pulsarupb/ControlHub/releases/download/bfmc-v0.1.2/Panels-BFMC-Edition-Android-ARM64-bfmc-v0.1.2.apk",
-  "sha256": "f6772e4fa51dd97c003ebd3b223907bcec6a43ff453337839f617a43589d16fd",
+  "version": "0.1.3",
+  "versionCode": 1003,
+  "apkUrl": "https://github.com/pulsarupb/ControlHub/releases/download/bfmc-v0.1.3/Panels-BFMC-Edition-Android-ARM64-bfmc-v0.1.3.apk",
+  "sha256": "73ee3c35724b3f23177e52d466da96666d7f93a560a33109b3691a7139c57de9",
   "signingCertificateSha256": "a24bdc2d6c31c82dd022890e008c64aa66e4bba88e51fb5901286300a15b5f15",
-  "releasePageUrl": "https://github.com/pulsarupb/ControlHub/releases/tag/bfmc-v0.1.2",
-  "notes": "Panels BFMC Edition standard Android update 0.1.2"
+  "releasePageUrl": "https://github.com/pulsarupb/ControlHub/releases/tag/bfmc-v0.1.3",
+  "notes": "Panels BFMC Edition standard Android update 0.1.3"
 }
