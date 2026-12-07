@@ -122,21 +122,47 @@ class BfmcConnection {
   consoleLogs = $state<ConsoleLogEntry[]>([])
 
   private socket: Socket | null = null
+  private wakeSocket: WebSocket | null = null
   private logId = 0
   private frameTimestamps: number[] = []
   private lastWakeAttempt = 0
 
+  private closeWakeSocket() {
+    if (this.wakeSocket) {
+      try {
+        this.wakeSocket.close()
+      } catch {
+        // ignore
+      }
+      this.wakeSocket = null
+    }
+  }
+
   private wakeBrainIfNeeded() {
-    // Stock BFMC quickstart only launches Brain (port 5005) when its monitor sees an
-    // active connection to port 4200. Pinging port 4200 from Panels wakes Brain automatically
-    // without needing to open the stock Angular dashboard.
+    // Stock BFMC quickstart's brain-monitor polls `netstat` every 5s for an ESTABLISHED
+    // TCP connection on port 4200 before launching Brain (port 5005). A short HTTP fetch
+    // closes too quickly to be caught; opening a WebSocket to Angular's dev-server on :4200
+    // holds a real ESTABLISHED TCP socket long enough for brain-monitor to wake Brain,
+    // without loading the Angular dashboard (so it never steals `session_access`).
     const now = Date.now()
     if (now - this.lastWakeAttempt < 8000) return
     this.lastWakeAttempt = now
     try {
       const parsed = new URL(this.url)
-      const wakeUrl = `${parsed.protocol}//${parsed.hostname}:4200/`
-      void fetch(wakeUrl, { mode: "no-cors", cache: "no-store" }).catch(() => {})
+      const wsProtocol = parsed.protocol === "https:" ? "wss:" : "ws:"
+      const wakeWsUrl = `${wsProtocol}//${parsed.hostname}:4200/ng-cli-ws`
+      this.closeWakeSocket()
+      const ws = new WebSocket(wakeWsUrl)
+      this.wakeSocket = ws
+      ws.onerror = () => {
+        if (this.wakeSocket === ws) this.wakeSocket = null
+      }
+      ws.onclose = () => {
+        if (this.wakeSocket === ws) this.wakeSocket = null
+      }
+      // Also fire a quick HTTP ping as fallback in case /ng-cli-ws isn't upgraded.
+      const wakeHttpUrl = `${parsed.protocol}//${parsed.hostname}:4200/`
+      void fetch(wakeHttpUrl, { mode: "no-cors", cache: "no-store" }).catch(() => {})
     } catch {
       // ignore invalid URL
     }
@@ -174,6 +200,7 @@ class BfmcConnection {
     this.socket = socket
 
     socket.on("connect", () => {
+      this.closeWakeSocket()
       this.state = "connected"
       this.lastError = ""
       this.sendMessage("SessionAccess", true)
@@ -356,6 +383,7 @@ class BfmcConnection {
   }
 
   disconnect() {
+    this.closeWakeSocket()
     if (this.socket) {
       if (this.socket.connected) {
         this.sendMessage("SessionEnd", true)
