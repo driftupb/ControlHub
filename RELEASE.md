@@ -1,28 +1,19 @@
-# Release Process
+# Release Process (Panels - BFMC Edition)
 
 ## Automatic (recommended)
 
-1. **Bump the version** in `Cargo.toml` (`workspace.package.version`)
-2. Commit to `main` — the `Auto Tag On Version Bump` workflow creates a `v*` tag automatically
-3. The `Release` workflow triggers on the tag, builds all artifacts, generates checksums and the Tauri updater manifest, and publishes a GitHub release
+1. **Bump the version** in `Cargo.toml` (`workspace.package.version`) on the `bosch` branch (or run one of the `Bump * version` workflows on `bosch`).
+2. Push to `bosch` — the `Release BFMC Edition` workflow creates a `bfmc-vX.Y.Z` tag automatically.
+3. The workflow builds Linux, Windows, and Android (standard + switch) installers, generates checksums and updater manifests, and publishes a GitHub Release.
 
 ## What gets released
 
 | Asset | Platform |
 |---|---|
-| `driver-linux-x86_64` | Linux driver (x86_64) |
-| `driver-linux-aarch64` | Linux driver (ARM64) |
-| `*.AppImage` + `.sig` | Linux panels dashboard |
+| `*.AppImage` + `.sig` | Linux Panels BFMC Edition |
 | `*.deb` / `*.rpm` | Linux package bundles |
-| `*.msi` / `*.exe` + `.sig` | Windows panels dashboard |
-| `Panels-Android-ARM64-*.apk` | Android panels dashboard (ARM64, installable APK) |
+| `*.msi` / `*.exe` + `.sig` | Windows Panels BFMC Edition |
+| `Panels-BFMC-Edition-Android-ARM64-bfmc-v*.apk` | Android (standard) |
+| `Panels-BFMC-Switch-Android-ARM64-bfmc-v*.apk` | Android (Nintendo Switch) |
 | `SHA256SUMS` | Checksums for all assets |
-| `updates.json` | Tauri updater manifest (committed back to `main`) |
-
-## Post-release
-
-The release workflow automatically commits updated `updates.json` and `app/src-tauri/tauri.conf.json` back to `main`.
-
-## Version verification
-
-The release workflow enforces that the git tag (`vX.Y.Z`) matches the workspace version in `Cargo.toml` (`X.Y.Z`). Mismatched tags are rejected.
+| `updates.json`, `android-updates*.json` | Updater manifests (committed back to `bosch`) |

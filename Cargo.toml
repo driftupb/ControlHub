@@ -3,5 +3,5 @@ resolver = "2"
 members = ["app/src-tauri", "app/src-tauri/native", "app/src-tauri/native/switch-input", "app/src-tauri/native/android-updater"]
 
 [workspace.package]
-version = "0.2.4"
+version = "0.1.0"
 edition = "2024"

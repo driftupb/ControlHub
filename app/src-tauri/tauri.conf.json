@@ -1,8 +1,8 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Panels ERC Edition",
-  "version": "0.2.4",
-  "identifier": "com.bylazar.panels-erc-edition",
+  "productName": "Panels BFMC Edition",
+  "version": "0.1.0",
+  "identifier": "com.bylazar.panels-bfmc-edition",
   "build": {
     "frontendDist": "../build",
     "devUrl": "http://localhost:5173",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Panels - ERC Edition",
+        "title": "Panels - BFMC Edition",
         "width": 1280,
         "height": 820,
         "resizable": true,
@@ -31,7 +31,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDVDNjgzQzhBMDI3QUVFQkEKUldTNjdub0NpanhvWEhwVFRHZlVaOHRIZ3FYSFoyN2pDNi9DL1I0dHJ3WjlLajIxaVhlTWxxaDkK",
       "endpoints": [
-        "https://raw.githubusercontent.com/pulsarupb/ControlHub/main/updates.json"
+        "https://raw.githubusercontent.com/pulsarupb/ControlHub/bosch/updates.json"
       ]
     }
   },

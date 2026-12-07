@@ -1,10 +1,10 @@
-name: Release
+name: Release BFMC Edition
 
 on:
   push:
     tags:
-      - "v*"
-    branches: [main]
+      - "bfmc-v*"
+    branches: [bosch]
     paths:
       - "Cargo.toml"
       - "Cargo.lock"
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Release tag to publish (example: v1.2.3)"
+        description: "Release tag to publish (example: bfmc-v0.1.0)"
         required: false
         type: string
       source_ref:
@@ -21,7 +21,7 @@ on:
         type: string
 
 concurrency:
-  group: release
+  group: release-bfmc
   cancel-in-progress: false
 
 permissions:
@@ -45,13 +45,15 @@ jobs:
 
       - name: Resolve tag
         id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [[ "${GITHUB_EVENT_NAME}" == "push" && "${GITHUB_REF}" == refs/tags/v* ]]; then
+          if [[ "${GITHUB_EVENT_NAME}" == "push" && "${GITHUB_REF}" == refs/tags/bfmc-v* ]]; then
             tag="${GITHUB_REF_NAME}"
             source_ref="${GITHUB_SHA}"
-          elif [[ "${GITHUB_EVENT_NAME}" == "push" && "${GITHUB_REF}" == refs/heads/main ]]; then
+          elif [[ "${GITHUB_EVENT_NAME}" == "push" && "${GITHUB_REF}" == refs/heads/bosch ]]; then
             new_version=$(python -c "import tomllib; print(tomllib.load(open('Cargo.toml','rb'))['workspace']['package']['version'])")
-            tag="v${new_version}"
+            tag="bfmc-v${new_version}"
 
             if gh release view "${tag}" >/dev/null 2>&1; then
               echo "Release ${tag} already exists, nothing to do."
@@ -71,10 +73,11 @@ jobs:
             tag="${{ github.event.inputs.release_tag }}"
             source_ref="${{ github.event.inputs.source_ref }}"
             if [[ -z "${tag}" ]]; then
-              tag="$(git tag --list 'v*' --sort=-v:refname | awk 'NR==1 { print; exit }')"
+              new_version=$(python -c "import tomllib; print(tomllib.load(open('Cargo.toml','rb'))['workspace']['package']['version'])")
+              tag="bfmc-v${new_version}"
             fi
             if [[ -z "${source_ref}" ]]; then
-              source_ref="$(git rev-parse origin/main)"
+              source_ref="$(git rev-parse origin/bosch)"
             fi
           else
             echo "Unsupported event context"
@@ -91,7 +94,7 @@ jobs:
       - name: Verify tag matches workspace version
         run: |
           tag="${{ steps.resolve.outputs.release_tag }}"
-          tag_version="${tag#v}"
+          tag_version="${tag#bfmc-v}"
           cargo_version=$(python -c "import tomllib; print(tomllib.load(open('Cargo.toml','rb'))['workspace']['package']['version'])")
           echo "Tag version:   ${tag_version}"
           echo "Cargo version: ${cargo_version}"
@@ -100,76 +103,6 @@ jobs:
             exit 1
           fi
           echo "Version verified."
-
-  linux-server:
-    name: Build server (Linux)
-    runs-on: ubuntu-latest
-    needs: resolve_tag
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          ref: ${{ needs.resolve_tag.outputs.source_ref }}
-
-      - uses: dtolnay/rust-toolchain@stable
-
-      - name: Install system deps
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libudev-dev libclang-dev libdbus-1-dev
-
-      - uses: Swatinem/rust-cache@v2
-        with:
-          shared-key: linux-server
-
-      - run: cargo build -p driver --release
-
-      - run: |
-          mkdir -p staging
-          cp target/release/driver staging/driver-linux-x86_64
-          tar -czf staging/zed-sidecar.tar.gz -C crates/zed sidecar/main.py sidecar/camera.py sidecar/settings.py sidecar/pyproject.toml sidecar/uv.lock
-          tar -czf staging/oak-sidecar.tar.gz --transform='s,^sidecar/,oak-sidecar/,' -C crates/oakd sidecar/main.py sidecar/camera.py sidecar/pyproject.toml sidecar/uv.lock
-          cp crates/kinova-control/proto/LICENSE staging/KINOVA-LICENSE.txt
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: driver-linux
-          path: staging/
-
-  linux-server-arm64:
-    name: Build server (Linux ARM64)
-    runs-on: ubuntu-24.04-arm
-    needs: resolve_tag
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          ref: ${{ needs.resolve_tag.outputs.source_ref }}
-
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-unknown-linux-gnu
-
-      - name: Install system deps
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libudev-dev libclang-dev libdbus-1-dev python3-pip
-
-      - name: Install cargo-zigbuild
-        run: pip3 install cargo-zigbuild
-
-      - uses: Swatinem/rust-cache@v2
-        with:
-          shared-key: linux-server-arm64
-
-      - run: cargo zigbuild -p driver --release --target aarch64-unknown-linux-gnu.2.31
-
-      - run: |
-          mkdir -p staging
-          cp target/aarch64-unknown-linux-gnu/release/driver staging/driver-linux-aarch64
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: driver-linux-arm64
-          path: staging/
 
   linux-panels:
     name: Build panels (Linux)
@@ -195,7 +128,7 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
         with:
-          shared-key: linux-panels
+          shared-key: linux-panels-bfmc
 
       - run: bun install
         working-directory: app
@@ -213,14 +146,6 @@ jobs:
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_KEY_PASSWORD }}
-
-      - name: Debug - list bundle outputs
-        working-directory: app
-        run: |
-          echo "=== appimage dir ==="
-          ls -la ../target/release/bundle/appimage/ 2>/dev/null || echo "(no appimage dir)"
-          echo "=== all bundles ==="
-          find ../target/release/bundle -type f 2>/dev/null || true
 
       - run: |
           mkdir -p staging
@@ -252,7 +177,7 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
         with:
-          shared-key: windows-panels
+          shared-key: windows-panels-bfmc
 
       - run: bun install
         working-directory: app
@@ -331,7 +256,7 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
         with:
-          shared-key: android-panels-arm64
+          shared-key: android-panels-bfmc-arm64
 
       - run: bun install
         working-directory: app
@@ -390,13 +315,13 @@ jobs:
         run: |
           mkdir -p staging
           TAG="${{ needs.resolve_tag.outputs.release_tag }}"
-          VERSION="${TAG#v}"
+          VERSION="${TAG#bfmc-v}"
           EDITION="${{ matrix.edition }}"
           if [[ "$EDITION" == "standard" ]]; then
-            APK_NAME="Panels-ERC-Edition-Android-ARM64-${TAG}.apk"
+            APK_NAME="Panels-BFMC-Edition-Android-ARM64-${TAG}.apk"
             MANIFEST_NAME="android-updates-standard.json"
           else
-            APK_NAME="Panels-for-Nintendo-Switch-Android-ARM64-${TAG}.apk"
+            APK_NAME="Panels-BFMC-Switch-Android-ARM64-${TAG}.apk"
             MANIFEST_NAME="android-updates.json"
           fi
           cp "$RUNNER_TEMP/android-release-signed.apk" "staging/$APK_NAME"
@@ -417,7 +342,7 @@ jobs:
             --arg sha256 "$APK_SHA256" \
             --arg signingCertificateSha256 "$CERT_SHA256" \
             --arg releasePageUrl "https://github.com/${{ github.repository }}/releases/tag/${TAG}" \
-            --arg notes "Panels ERC Edition ${EDITION} Android update ${VERSION}" \
+            --arg notes "Panels BFMC Edition ${EDITION} Android update ${VERSION}" \
             '{version:$version,versionCode:$versionCode,apkUrl:$apkUrl,sha256:$sha256,signingCertificateSha256:$signingCertificateSha256,releasePageUrl:$releasePageUrl,notes:$notes}' \
             > "staging/$MANIFEST_NAME"
 
@@ -429,7 +354,7 @@ jobs:
   release:
     name: Publish release
     runs-on: ubuntu-latest
-    needs: [resolve_tag, linux-server, linux-server-arm64, linux-panels, windows-panels, android-panels]
+    needs: [resolve_tag, linux-panels, windows-panels, android-panels]
 
     steps:
       - uses: actions/checkout@v6
@@ -454,7 +379,7 @@ jobs:
       - name: Build updater manifest
         run: |
           TAG="${{ needs.resolve_tag.outputs.release_tag }}"
-          VERSION="${TAG#v}"
+          VERSION="${TAG#bfmc-v}"
           PUB_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           REPO="${{ github.repository }}"
           NOTES="https://github.com/${REPO}/releases/tag/${TAG}"
@@ -512,22 +437,22 @@ jobs:
         run: |
           gh release create "${{ needs.resolve_tag.outputs.release_tag }}" \
             --target "${{ needs.resolve_tag.outputs.source_ref }}" \
-            --title "${{ needs.resolve_tag.outputs.release_tag }}" \
+            --title "Panels - BFMC Edition (${{ needs.resolve_tag.outputs.release_tag }})" \
             dist/*
 
-      - name: Commit updater manifests and tauri.conf.json to main
+      - name: Commit updater manifests and tauri.conf.json to bosch
         run: |
-          git fetch origin main
-          git checkout main
+          git fetch origin bosch
+          git checkout bosch
           cp dist/updates.json updates.json
           cp dist/android-updates.json android-updates.json
           cp dist/android-updates-standard.json android-updates-standard.json
           VERSION="${{ needs.resolve_tag.outputs.release_tag }}"
-          VERSION="${VERSION#v}"
+          VERSION="${VERSION#bfmc-v}"
           jq ".version = \"$VERSION\"" app/src-tauri/tauri.conf.json > app/src-tauri/tauri.conf.json.tmp
           mv app/src-tauri/tauri.conf.json.tmp app/src-tauri/tauri.conf.json
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add updates.json android-updates.json android-updates-standard.json app/src-tauri/tauri.conf.json
-          git diff --cached --quiet || git commit -m "Update release artifacts for ${{ needs.resolve_tag.outputs.release_tag }}"
-          git push
+          git diff --cached --quiet || git commit -m "Update BFMC release artifacts for ${{ needs.resolve_tag.outputs.release_tag }}"
+          git push origin bosch

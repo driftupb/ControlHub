@@ -36,10 +36,10 @@ private data class AndroidUpdate(
 class AndroidUpdaterPlugin(private val activity: Activity) : Plugin(activity) {
     companion object {
         private const val SWITCH_MANIFEST_URL =
-            "https://raw.githubusercontent.com/pulsarupb/ControlHub/main/android-updates.json"
+            "https://raw.githubusercontent.com/pulsarupb/ControlHub/bosch/android-updates.json"
         private const val STANDARD_MANIFEST_URL =
-            "https://raw.githubusercontent.com/pulsarupb/ControlHub/main/android-updates-standard.json"
-        private const val STANDARD_APPLICATION_ID = "com.bylazar.panels_erc_android"
+            "https://raw.githubusercontent.com/pulsarupb/ControlHub/bosch/android-updates-standard.json"
+        private const val STANDARD_APPLICATION_ID = "com.bylazar.panels_bfmc_android"
         private const val APP_RELEASE_PREFIX =
             "/pulsarupb/ControlHub/releases/download/"
         private const val MAX_MANIFEST_BYTES = 128 * 1024

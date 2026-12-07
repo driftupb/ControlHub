@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: main
+          ref: bosch
           fetch-depth: 0
 
       - uses: dtolnay/rust-toolchain@stable
@@ -91,7 +91,7 @@ jobs:
           git config user.email "actions@github.com"
           git add Cargo.toml Cargo.lock
           git commit -m "Bump version to ${VERSION}"
-          git push origin HEAD:main
+          git push origin HEAD:bosch
           SHA="$(git rev-parse HEAD)"
-          gh workflow run release.yml -f release_tag="v${VERSION}" -f source_ref="${SHA}"
-          echo "Started release v${VERSION} for ${SHA}"
+          gh workflow run release.yml --ref bosch -f release_tag="bfmc-v${VERSION}" -f source_ref="${SHA}"
+          echo "Started release bfmc-v${VERSION} for ${SHA}"
