@@ -15,7 +15,12 @@ import type {
 
 const STORAGE_URL_KEY = "bfmc_server_url"
 export const DEFAULT_BFMC_URL = "http://192.168.50.1:5005"
+export const BFMC_URL_PRESETS = [
+  { label: "Car Wi-Fi (192.168.50.1)", url: "http://192.168.50.1:5005" },
+  { label: "ZeroTier (192.168.191.238)", url: "http://192.168.191.238:5005" },
+] as const
 const MAX_CONSOLE_LOGS = 400
+const ANSI_RE = /\x1b\[[0-9;]*m/g
 
 function loadSavedUrl(): string {
   if (typeof window === "undefined") return DEFAULT_BFMC_URL
@@ -324,7 +329,7 @@ class BfmcConnection {
       this.consoleLogs.push({
         id: ++this.logId,
         timestamp: Date.now(),
-        text: String(payload.data),
+        text: String(payload.data).replace(ANSI_RE, ""),
       })
       if (this.consoleLogs.length > MAX_CONSOLE_LOGS) {
         this.consoleLogs.splice(0, this.consoleLogs.length - MAX_CONSOLE_LOGS)

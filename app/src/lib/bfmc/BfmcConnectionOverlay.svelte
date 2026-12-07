@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { bfmc, DEFAULT_BFMC_URL } from "./bfmc-connection.svelte"
+  import { bfmc, BFMC_URL_PRESETS, DEFAULT_BFMC_URL } from "./bfmc-connection.svelte"
 
   let urlInput = $state(bfmc.url)
 
@@ -7,10 +7,27 @@
     e.preventDefault()
     bfmc.setUrl(urlInput)
   }
+
+  function pickPreset(url: string) {
+    urlInput = url
+    bfmc.setUrl(url)
+  }
 </script>
 
 <div class="conn-overlay">
   <h3>BFMC Car Connection</h3>
+  <div class="presets">
+    {#each BFMC_URL_PRESETS as preset}
+      <button
+        type="button"
+        class="secondary"
+        class:active={bfmc.url === preset.url}
+        onclick={() => pickPreset(preset.url)}
+      >
+        {preset.label}
+      </button>
+    {/each}
+  </div>
   <form onsubmit={applyUrl}>
     <label>
       <span>Brain Socket.IO URL</span>
@@ -92,6 +109,15 @@
   button.secondary {
     border-color: rgba(255, 255, 255, 0.16);
     background: rgba(255, 255, 255, 0.06);
+  }
+  button.secondary.active {
+    border-color: var(--accent, #4f8cff);
+    background: rgba(79, 140, 255, 0.22);
+  }
+  .presets {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
   }
   .status-box {
     font-size: 0.78rem;
