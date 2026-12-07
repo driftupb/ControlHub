@@ -1,53 +1,32 @@
 <script lang="ts">
-  import { onMount, setContext, untrack, type Snippet } from "svelte"
+  import { onMount, setContext, type Snippet } from "svelte"
   import Topbar from "$lib/Topbar.svelte"
-  import MotionBanner from "$lib/rover/MotionBanner.svelte"
   import { manager } from "$lib/grid/widgets.svelte"
-  import { rover } from "$lib/rover-control.svelte"
-  import { startGamepad, stopGamepad } from "$lib/gamepad-control.svelte"
-  import { releaseGamepad } from "$lib/gamepad-control.svelte"
-  import { releaseArm, loadHardwareConfig } from "$lib/hardware.svelte"
-  import { roverConnection } from "$lib/rover-connection.svelte"
-  import ThermalAlerts from "$lib/rover/ThermalAlerts.svelte"
+  import { bfmc } from "$lib/bfmc/bfmc-connection.svelte"
+  import { bfmcDrive } from "$lib/bfmc/bfmc-drive.svelte"
+  import { startGamepad, stopGamepad, releaseGamepad } from "$lib/gamepad-control.svelte"
 
   setContext("manager", manager.manager)
 
-  let mounted = false
-
-  $effect(() => {
-    const baseUrl = roverConnection.baseUrl
-    untrack(() => {
-      rover.releaseJoystick()
-      releaseArm()
-      releaseGamepad()
-      if (mounted) rover.startChannel(baseUrl)
-    })
-  })
-  $effect(() => {
-    if (roverConnection.state === "online") untrack(() => { void loadHardwareConfig() })
-  })
-
   onMount(() => {
-    mounted = true
-    rover.startChannel(roverConnection.baseUrl)
-    // Hiding the app must stop both motion devices. Plain focus changes (notifications,
-    // other windows) do not, so the operator keeps driving while the window stays visible.
+    bfmc.connect()
+    bfmcDrive.start()
+    startGamepad()
+
     const handleVisibility = () => {
       if (document.hidden) {
         releaseGamepad()
-        void rover.stopRover("app hidden")
+        bfmcDrive.emergencyStop()
       }
     }
 
     document.addEventListener("visibilitychange", handleVisibility)
 
-    startGamepad()
-
     return () => {
-      mounted = false
       document.removeEventListener("visibilitychange", handleVisibility)
       stopGamepad()
-      void rover.stopRover("client closed").finally(() => rover.stopChannel())
+      bfmcDrive.stop()
+      bfmc.disconnect()
     }
   })
 
@@ -56,8 +35,6 @@
 
 <section>
   <Topbar />
-  <MotionBanner />
-  <ThermalAlerts />
 
   {@render children?.()}
 </section>

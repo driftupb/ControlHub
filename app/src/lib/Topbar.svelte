@@ -24,9 +24,9 @@
   import TemplateLive from "./grid/TemplateLive.svelte"
   import PreviewCard from "./ui/PreviewCard.svelte"
   import AllNotifications from "./AllNotifications.svelte"
-  import RoverConnectionOverlay from "$lib/rover/RoverConnectionOverlay.svelte"
+  import BfmcConnectionOverlay from "$lib/bfmc/BfmcConnectionOverlay.svelte"
   import SettingsOverlay from "$lib/SettingsOverlay.svelte"
-  import { roverConnection } from "$lib/rover-connection.svelte"
+  import { bfmc } from "$lib/bfmc/bfmc-connection.svelte"
 
   import { check } from "@tauri-apps/plugin-updater"
   import { relaunch } from "@tauri-apps/plugin-process"
@@ -200,12 +200,6 @@
   let revealed = $state(true)
   let barCollapsed = $derived(!revealed)
 
-  let showVersionWarning = $derived(
-    !versionDismissed &&
-      roverConnection.serverVersion !== null &&
-      roverConnection.serverVersion !== __APP_VERSION__,
-  )
-
   const contextManager = getContext("manager") as Manager | (() => Manager)
   let manager = $state(
     typeof contextManager === "function" ? contextManager() : contextManager,
@@ -226,15 +220,6 @@
 
   <div class="right-section">
     <div class="right-actions">
-      {#if showVersionWarning}
-        <button
-          class="version-warning"
-          onclick={() => (versionDismissed = true)}
-        >
-          ⚠ v{__APP_VERSION__} - v{roverConnection.serverVersion}
-        </button>
-      {/if}
-
       {#if downloading}
         <button class="update-btn downloading" disabled>
           {Math.round(downloadProgress * 100)}%
@@ -259,14 +244,14 @@
         {#snippet trigger()}
           <span
             class="topbar-icon"
-            class:online={roverConnection.state === "online"}
-            aria-label="Rover connection"
+            class:online={bfmc.state === "connected"}
+            aria-label="BFMC car connection"
           >
             <IconRobotRegular />
           </span>
         {/snippet}
         {#snippet overlay()}
-          <RoverConnectionOverlay />
+          <BfmcConnectionOverlay />
         {/snippet}
       </Overlay>
 
