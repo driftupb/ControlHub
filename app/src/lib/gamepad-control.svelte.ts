@@ -1,29 +1,26 @@
-import { rover } from "$lib/rover-control.svelte"
+import { bfmcDrive } from "$lib/bfmc/bfmc-drive.svelte"
 import { rover as display } from "$lib/data/rover.svelte"
-import { hardware, releaseArm, armAction } from "$lib/hardware.svelte"
-import { gamepadDemand } from "$lib/gamepad-mapping"
 
 let frame: number | null = null
-let lastToggle = false, lastStop = false, lastGripper: number | null = null
-let controlling: "drive" | "arm" | null = null
+let lastStop = false
+let controlling = false
 let requireRelease = true
 
-export function releaseGamepad() {
-  if (controlling === "drive") rover.releaseJoystick()
-  if (controlling === "arm") releaseArm()
-  controlling = null
-  requireRelease = true
+const DEADZONE = 0.12
+
+function applyDeadzone(value: number): number {
+  if (Math.abs(value) < DEADZONE) return 0
+  return Math.sign(value) * ((Math.abs(value) - DEADZONE) / (1 - DEADZONE))
 }
 
-export function setGamepadMode(mode: "drive" | "arm") {
-  releaseGamepad()
-  hardware.mode = mode
-}
-
-// Only publish readings that changed: an idle pad would otherwise replace the reactive arrays
-// 60 times a second and re-render every widget that reads them.
 function sameList<T>(a: readonly T[], b: readonly T[]): boolean {
   return a.length === b.length && a.every((v, i) => v === b[i])
+}
+
+export function releaseGamepad() {
+  if (controlling) bfmcDrive.releaseGamepad()
+  controlling = false
+  requireRelease = true
 }
 
 function poll() {
@@ -35,37 +32,50 @@ function poll() {
   if (!sameList(display.gamepadAxes, axes)) display.gamepadAxes = axes
   const buttons = Array.from(pad?.buttons ?? [], b => b.pressed)
   if (!sameList(display.gamepadButtons, buttons)) display.gamepadButtons = buttons
-  const config = hardware.config?.gamepad
-  if (!pad || !config || document.hidden || !document.hasFocus()) {
+
+  if (!pad || document.hidden || !document.hasFocus()) {
     releaseGamepad()
-    lastToggle = lastStop = false
-    lastGripper = null
+    lastStop = false
   } else {
-    const input = gamepadDemand(pad.axes, display.gamepadButtons, config)
-    if (input.stop && !lastStop) { releaseGamepad(); void rover.stopRover() }
-    if (input.toggle && !lastToggle) setGamepadMode(hardware.mode === "drive" ? "arm" : "drive")
-    lastStop = input.stop; lastToggle = input.toggle
-    const targetArmed = hardware.mode === "drive" ? !rover.stopped : Boolean(rover.status?.devices.kinova.data.armed)
-    if (!targetArmed) releaseGamepad()
-    // After a mode switch, disconnect, blur, or Stop, the operator must release
-    // and press the deadman again. Holding it cannot carry motion across modes.
-    if (!input.deadman) { releaseGamepad(); requireRelease = false }
-    else if (!requireRelease && !input.stop && targetArmed) {
-      if (hardware.mode === "drive" && !rover.mouseJoystickActive) {
-        if (rover.startJoystick()) {
-          controlling = "drive"; rover.setThrottle(input.throttle); rover.setSteering(input.steering)
-        }
-      } else if (hardware.mode === "arm" && rover.status?.devices.kinova.data.armed) {
-        controlling = "arm"
-        if (input.cartesian.some(v => v !== 0)) hardware.jog = { cartesian: input.cartesian }
-        else releaseArm()
-        if (input.gripper !== null && input.gripper !== lastGripper) void armAction({ action: "gripper", position: input.gripper })
-      }
+    // Standard Xbox-style mapping:
+    // Left stick X (axis 0) = steer
+    // Right trigger (button 7) - Left trigger (button 6) OR Left stick Y (axis 1) = throttle
+    // Left bumper (button 4) = deadman, B (button 1) = brake / E-stop
+    const deadman = Boolean(pad.buttons[4]?.pressed || pad.buttons[5]?.pressed)
+    const stopPressed = Boolean(pad.buttons[1]?.pressed)
+    if (stopPressed && !lastStop) {
+      releaseGamepad()
+      bfmcDrive.emergencyStop()
     }
-    lastGripper = input.deadman ? input.gripper : null
+    lastStop = stopPressed
+
+    if (!deadman) {
+      releaseGamepad()
+      requireRelease = false
+    } else if (!requireRelease && !stopPressed) {
+      const steer = applyDeadzone(axes[0] ?? 0)
+      const rt = pad.buttons[7]?.value ?? 0
+      const lt = pad.buttons[6]?.value ?? 0
+      const triggerThrottle = rt - lt
+      const stickThrottle = applyDeadzone(-(axes[1] ?? 0))
+      const throttle = Math.abs(triggerThrottle) > 0.05 ? triggerThrottle : stickThrottle
+      controlling = true
+      bfmcDrive.setGamepad(throttle, steer)
+    }
   }
+
   frame = requestAnimationFrame(poll)
 }
 
-export function startGamepad() { if (frame === null) { requireRelease = true; poll() } }
-export function stopGamepad() { if (frame !== null) cancelAnimationFrame(frame); frame = null; releaseGamepad() }
+export function startGamepad() {
+  if (frame === null) {
+    requireRelease = true
+    poll()
+  }
+}
+
+export function stopGamepad() {
+  if (frame !== null) cancelAnimationFrame(frame)
+  frame = null
+  releaseGamepad()
+}
