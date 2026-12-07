@@ -117,6 +117,23 @@ async function enforceAndroidLandscapeOrientation() {
   }
 }
 
+async function enforceAndroidCleartextTraffic() {
+  const manifestPath = "src-tauri/gen/android/app/src/main/AndroidManifest.xml";
+  if (!existsSync(manifestPath)) return;
+
+  let manifest = await Bun.file(manifestPath).text();
+  const appTag = manifest.match(/<application\b[^>]*>/)?.[0];
+  if (!appTag) return;
+
+  const updatedTag = appTag.includes("android:usesCleartextTraffic=")
+    ? appTag.replace(/android:usesCleartextTraffic="[^"]*"/, 'android:usesCleartextTraffic="true"')
+    : appTag.replace(/>$/, ' android:usesCleartextTraffic="true">');
+  if (updatedTag !== appTag) {
+    manifest = manifest.replace(appTag, updatedTag);
+    await Bun.write(manifestPath, manifest);
+  }
+}
+
 async function enforceAndroidLocalNetworkPermission() {
   const manifestPath = "src-tauri/gen/android/app/src/main/AndroidManifest.xml";
   if (!existsSync(manifestPath)) return;
@@ -404,6 +421,7 @@ if (args[0] === "dev" && isWsl()) {
     }
     await enforceAndroidLandscapeOrientation();
     await enforceAndroidLocalNetworkPermission();
+    await enforceAndroidCleartextTraffic();
     if (args.includes("build")) {
       await installAndroidAppIcons();
       await syncAndroidAppName();
@@ -423,6 +441,7 @@ if (args[0] === "dev" && isWsl()) {
         }
         await enforceAndroidLandscapeOrientation();
         await enforceAndroidLocalNetworkPermission();
+        await enforceAndroidCleartextTraffic();
         await installAndroidAppIcons();
         await syncAndroidAppName();
       }
