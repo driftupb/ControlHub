@@ -512,7 +512,7 @@ jobs:
         run: |
           gh release create "${{ needs.resolve_tag.outputs.release_tag }}" \
             --target "${{ needs.resolve_tag.outputs.source_ref }}" \
-            --title "${{ needs.resolve_tag.outputs.release_tag }}" \
+            --title "Panels - ERC Edition (${{ needs.resolve_tag.outputs.release_tag }})" \
             dist/*
 
       - name: Commit updater manifests and tauri.conf.json to main
