@@ -80,7 +80,7 @@
 
     if (update.requiresReinstall) {
       const confirmed = window.confirm(
-        "This installation was signed with a different key. To enable in-app updates, back up any important app data, uninstall Panels ERC Edition, then install the signed APK from the release page. Uninstalling may erase app data. Open the release page now?",
+        "This installation was signed with a different key. To enable in-app updates, back up any important app data, uninstall Panels BFMC Edition, then install the signed APK from the release page. Uninstalling may erase app data. Open the release page now?",
       )
       if (!confirmed) return
       updateMessage = "A one-time reinstall is required before in-app updates can work."
@@ -116,7 +116,7 @@
 
       const result = await androidUpdater.install()
       if (result.permissionRequired) {
-        updateMessage = "Allow Panels ERC Edition to install apps in Android settings, then tap Install again."
+        updateMessage = "Allow Panels BFMC Edition to install apps in Android settings, then tap Install again."
         updateError = true
         return
       }

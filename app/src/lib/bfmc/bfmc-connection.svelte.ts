@@ -385,15 +385,17 @@ class BfmcConnection {
   }
 
   setSpeed(cmPerSec: number) {
-    const clamped = Math.max(-50, Math.min(50, Math.round(cmPerSec)))
-    this.sendMessage("SpeedMotor", String(clamped))
+    const clamped = Math.max(-50, Math.min(50, cmPerSec))
+    // Brain/Nucleo expects SpeedMotor in mm/s (cm/s * 10, range -500..500)
+    this.sendMessage("SpeedMotor", String(Math.round(clamped * 10)))
   }
 
   setSteer(degrees: number) {
     const min = this.steeringLimits.left
     const max = this.steeringLimits.right
-    const clamped = Math.max(min, Math.min(max, Math.round(degrees)))
-    this.sendMessage("SteerMotor", String(clamped))
+    const clamped = Math.max(min, Math.min(max, degrees))
+    // Brain/Nucleo expects SteerMotor in tenths of a degree (degrees * 10)
+    this.sendMessage("SteerMotor", String(Math.round(clamped * 10)))
   }
 
   brake() {
@@ -409,8 +411,8 @@ class BfmcConnection {
   sendTimedControl(cmd: TimedControlCommand) {
     this.sendMessage("Control", {
       Time: String(cmd.Time),
-      Speed: String(cmd.Speed),
-      Steer: String(cmd.Steer),
+      Speed: String(Math.round(cmd.Speed * 10)),
+      Steer: String(Math.round(cmd.Steer * 10)),
     })
   }
 
