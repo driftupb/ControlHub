@@ -93,5 +93,5 @@ jobs:
           git commit -m "Bump version to ${VERSION}"
           git push origin HEAD:main
           SHA="$(git rev-parse HEAD)"
-          gh workflow run release.yml -f release_tag="v${VERSION}" -f source_ref="${SHA}"
-          echo "Started release v${VERSION} for ${SHA}"
+          gh workflow run release.yml -f release_tag="erc-v${VERSION}" -f source_ref="${SHA}"
+          echo "Started release erc-v${VERSION} for ${SHA}"
