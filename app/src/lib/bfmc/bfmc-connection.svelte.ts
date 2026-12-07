@@ -124,6 +124,23 @@ class BfmcConnection {
   private socket: Socket | null = null
   private logId = 0
   private frameTimestamps: number[] = []
+  private lastWakeAttempt = 0
+
+  private wakeBrainIfNeeded() {
+    // Stock BFMC quickstart only launches Brain (port 5005) when its monitor sees an
+    // active connection to port 4200. Pinging port 4200 from Panels wakes Brain automatically
+    // without needing to open the stock Angular dashboard.
+    const now = Date.now()
+    if (now - this.lastWakeAttempt < 8000) return
+    this.lastWakeAttempt = now
+    try {
+      const parsed = new URL(this.url)
+      const wakeUrl = `${parsed.protocol}//${parsed.hostname}:4200/`
+      void fetch(wakeUrl, { mode: "no-cors", cache: "no-store" }).catch(() => {})
+    } catch {
+      // ignore invalid URL
+    }
+  }
 
   setUrl(nextUrl: string) {
     const cleaned = nextUrl.trim() || DEFAULT_BFMC_URL
@@ -176,6 +193,7 @@ class BfmcConnection {
     socket.on("connect_error", err => {
       this.state = "error"
       this.lastError = err?.message || "Cannot reach BFMC car"
+      this.wakeBrainIfNeeded()
     })
 
     socket.on("session_access", (payload: { data?: boolean }) => {
