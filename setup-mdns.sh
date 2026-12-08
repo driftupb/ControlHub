@@ -74,6 +74,30 @@ if [ -f "$AVAHI_CONF" ]; then
   else
     sed -i '/^\[server\]/a domain-name=local' "$AVAHI_CONF"
   fi
+  # Rover clients use IPv4; avoid AAAA records that can win resolution but
+  # point at unreachable link-local addresses on their network.
+  if grep -q '^use-ipv6=' "$AVAHI_CONF"; then
+    sed -i 's/^use-ipv6=.*/use-ipv6=no/' "$AVAHI_CONF"
+  else
+    sed -i '/^\[server\]/a use-ipv6=no' "$AVAHI_CONF"
+  fi
+
+  # Docker/ZeroTier/NVIDIA gadget interfaces are not rover LANs. Excluding
+  # them keeps the published address reachable from the rover network.
+  virtual_ifaces=$(
+    ip -o link show 2>/dev/null |
+      awk -F': ' '{print $2}' |
+      cut -d@ -f1 |
+      grep -E '^(docker|br-|veth|l4tbr0|zt|virbr)' |
+      paste -sd, -
+  )
+  if [ -n "$virtual_ifaces" ]; then
+    if grep -q '^deny-interfaces=' "$AVAHI_CONF"; then
+      sed -i "s|^deny-interfaces=.*|deny-interfaces=${virtual_ifaces}|" "$AVAHI_CONF"
+    else
+      sed -i "/^\[server\]/a deny-interfaces=${virtual_ifaces}" "$AVAHI_CONF"
+    fi
+  fi
 fi
 
 # Advertise the driver's HTTP port as a discoverable service as well.

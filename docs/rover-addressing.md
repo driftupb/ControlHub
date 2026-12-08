@@ -17,7 +17,9 @@ The script is idempotent and:
 - installs `avahi-daemon` and `libnss-mdns` if needed;
 - sets the static hostname to `pulsar-rover` and stops NetworkManager from
   overwriting it from DHCP (`hostname-mode=none`);
-- publishes `pulsar-rover.local` and an `_http._tcp` service on port 8080;
+- publishes `pulsar-rover.local` and an `_http._tcp` service on port 8080 over
+  IPv4, excluding Docker/ZeroTier/NVIDIA gadget interfaces so the advertised
+  address is the rover LAN address;
 - allows UDP 5353 through `ufw` if the firewall is active;
 - restarts Avahi and, when its configuration changed, NetworkManager (a brief
   network interruption during setup).
