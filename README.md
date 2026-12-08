@@ -80,10 +80,12 @@ simulated device is labeled. Real IK requires the connected arm.
    ```
 
    A downloaded binary uses `./driver --config data/rover16.json --sidecar ./sidecar/main.py`.
-   For Docker Compose, the service starts the NetworkManager hotspot explicitly.
-   Connect Panels to the `Pulsar-Rover` WiFi network, then select **Local**; the
-   rover API is at `http://10.42.0.1:8080`. Native runs can opt into the same
-   hotspot by adding `--hotspot` to the driver command.
+   Docker Compose also starts without changing networking: it does not create a
+   WiFi hotspot. The driver only starts a NetworkManager hotspot when `--hotspot`
+   is passed explicitly, so connect the rover to an existing network that Panels
+   can reach. To opt into the `Pulsar-Rover` hotspot, add `--hotspot` to the
+   driver command (native) or to the Compose `command:` list; then connect
+   Panels to `Pulsar-Rover`, select **Local**, and use `http://10.42.0.1:8080`.
 
 **Do not deploy to the robot or enable motion until following
 [`docs/robot-validation.md`](docs/robot-validation.md). No Jetson was available
