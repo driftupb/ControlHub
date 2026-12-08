@@ -55,6 +55,16 @@ simulated device is labeled. Real IK requires the connected arm.
 
 ## Native Jetson deployment
 
+Run the one-time mDNS setup on each Jetson before deploying, so Panels can always
+reach it at `http://pulsar-rover.local:8080` regardless of which router it joins:
+
+```sh
+sudo bash setup-mdns.sh
+```
+
+It sets a fixed hostname, publishes it with Avahi, and does not change IP
+addressing, DHCP, WiFi, or start a hotspot. See [rover addressing](docs/rover-addressing.md).
+
 1. Install uv using Astral's [official instructions](https://docs.astral.sh/uv/getting-started/installation/)
    and ensure it is on the PATH of the account that runs the driver.
 2. Install the vendor-supported ZED SDK/pyzed for the Jetson's actual JetPack
@@ -80,18 +90,21 @@ simulated device is labeled. Real IK requires the connected arm.
    ```
 
    A downloaded binary uses `./driver --config data/rover16.json --sidecar ./sidecar/main.py`.
-   Docker Compose also starts without changing networking: it does not create a
-   WiFi hotspot. The driver only starts a NetworkManager hotspot when `--hotspot`
-   is passed explicitly, so connect the rover to an existing network that Panels
-   can reach. To opt into the `Pulsar-Rover` hotspot, add `--hotspot` to the
-   driver command (native) or to the Compose `command:` list; then connect
-   Panels to `Pulsar-Rover`, select **Local**, and use `http://10.42.0.1:8080`.
+   Neither native nor Compose deployment starts a WiFi hotspot or changes
+   networking; connect the Jetson to the rover's router and put Panels on the
+   same network. Choose **Local** in Panels to reach
+   `http://pulsar-rover.local:8080`. If a client cannot resolve `.local`, choose
+   **Remote** and enter the rover's current IP. A hotspot can still be opt-in via
+   `--hotspot`; the mDNS name resolves there too.
 
 **Do not deploy to the robot or enable motion until following
 [`docs/robot-validation.md`](docs/robot-validation.md). No Jetson was available
 during development.**
 
 ### ZED2i in Docker (Ubuntu 24.04 Jetson)
+
+Run `sudo bash setup-mdns.sh` on the host once. Compose uses host networking, so
+Avahi on the host publishes `pulsar-rover.local:8080` for the container's API.
 
 Install the host's matching ZED SDK, CUDA, TensorRT and NVIDIA Container Toolkit first;
 Docker must list the `nvidia` runtime. Compose mounts `/usr/local/zed` (including

@@ -2,7 +2,10 @@
   import { onDestroy } from "svelte"
   import Button from "$lib/ui/Button.svelte"
   import TextInput from "$lib/ui/TextInput.svelte"
-  import { roverConnection } from "$lib/rover-connection.svelte"
+  import {
+    roverConnection,
+    ROVER_LOCAL_URL,
+  } from "$lib/rover-connection.svelte"
   import { rover } from "$lib/rover-control.svelte"
   import { global } from "$lib"
   import {
@@ -167,8 +170,8 @@
 
   {#if roverConnection.connectionMode === "local"}
     <div class="local-info">
-      <p>Connect your device to the <strong>{roverConnection.roverSsid}</strong> WiFi network</p>
-      <p class="rover-ip">Rover IP: <code>http://10.42.0.1:8080</code></p>
+      <p>Connect your device to the rover's WiFi network (or its hotspot).</p>
+      <p>Rover address: <code>{ROVER_LOCAL_URL}</code></p>
     </div>
   {:else if roverConnection.connectionMode === "dev"}
     <div class="local-info">

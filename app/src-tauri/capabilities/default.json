@@ -20,6 +20,8 @@
       "allow": [
         { "url": "http://*.*.*.*:*/*" },
         { "url": "https://*.*.*.*:*/*" },
+        { "url": "http://pulsar-rover.local:*/*" },
+        { "url": "https://pulsar-rover.local:*/*" },
         { "url": "http://localhost:*/*" },
         { "url": "https://localhost:*/*" },
         { "url": "http://127.0.0.1:*/*" },

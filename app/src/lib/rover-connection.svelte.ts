@@ -1,7 +1,9 @@
 import type { ConnectionState } from "$lib/rover-types"
 import { apiFetch } from "$lib/api-client"
 
-const ROVER_LOCAL_URL = "http://10.42.0.1:8080"
+// mDNS identity published by setup-mdns.sh on every Jetson.
+// Works on any router network (and on the optional hotspot) without a fixed IP.
+export const ROVER_LOCAL_URL = "http://pulsar-rover.local:8080"
 const ROVER_DEV_URL = "http://127.0.0.1:8080"
 const DEFAULT_REMOTE_URL = "http://127.0.0.1:8080"
 const STORAGE_KEY = "roverUrl"
@@ -61,8 +63,6 @@ class RoverConnection {
   serverVersion = $state<string | null>(null)
   robotMode = $state<"real" | "simulated" | null>(null)
   connectGeneration = $state(0)
-
-  roverSsid = $state("Pulsar-Rover")
 
   apiUrl(path: string): string {
     return `${this.baseUrl}${path.startsWith("/") ? path : `/${path}`}`
