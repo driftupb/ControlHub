@@ -15,30 +15,21 @@
 
   // Sections in display order. Each widget is listed under exactly one section.
   const sections: { title: string; ids: string[] }[] = [
-    { title: "Drive", ids: ["joystick", "joystick-single", "joystick-throttle", "joystick-steer", "gamepad", "emergency", "motors"] },
-    { title: "Navigation", ids: ["minimap", "rtk", "rtk-map"] },
-    { title: "Power", ids: ["bms"] },
-    { title: "Cameras", ids: ["zed-video", "oak-cameras", "d435-camera"] },
-    { title: "Arm", ids: ["kinova-controls", "kinova-view"] },
+    { title: "Drive & Control", ids: ["bfmc-drive", "bfmc-control", "bfmc-timed", "gamepad"] },
+    { title: "Sensors & Camera", ids: ["bfmc-camera", "bfmc-telemetry", "bfmc-imu"] },
+    { title: "System", ids: ["bfmc-pi", "bfmc-console"] },
   ]
 
   const details: Record<string, string> = {
-    joystick: "Throttle and steering bars in one pad",
-    "joystick-single": "One stick for throttle and steering",
-    "joystick-throttle": "Throttle bar, forward and back",
-    "joystick-steer": "Steering bar, spin left and right",
+    "bfmc-drive": "Manual throttle and steering joystick with brake",
+    "bfmc-control": "Car KL power state and driving mode",
+    "bfmc-timed": "Timed speed and steering maneuver",
     gamepad: "Controller state and button bindings",
-    emergency: "Stop the rover and enable drive",
-    motors: "Per-wheel power, encoder counts, speed and faults",
-    minimap: "ZED camera pose and point-cloud map",
-    rtk: "GNSS fix, NTRIP link and NMEA counters",
-    "rtk-map": "Offline map with the rover position",
-    bms: "Battery voltage, output current and BMS link status",
-    "zed-video": "ZED color or depth feed",
-    "oak-cameras": "Three OAK-D cameras with distance readout",
-    "d435-camera": "Gripper camera with optional crosshair",
-    "kinova-controls": "Arm enable, stop, jog and gripper",
-    "kinova-view": "Arm model and IK target in 3D",
+    "bfmc-camera": "Live BFMC Brain camera feed",
+    "bfmc-telemetry": "Nucleo battery, current, speed and steer telemetry",
+    "bfmc-imu": "IMU orientation, acceleration and localization",
+    "bfmc-pi": "Raspberry Pi & Nucleo resource usage",
+    "bfmc-console": "Live Brain console log stream",
   }
 
   const widgets = $derived(getComponents("widget"))

@@ -1,5 +1,11 @@
 import { bfmcDrive } from "$lib/bfmc/bfmc-drive.svelte"
-import { rover as display } from "$lib/data/rover.svelte"
+
+export const gamepadState = $state({
+  connected: false,
+  id: "No gamepad connected",
+  axes: [0, 0, 0, 0] as number[],
+  buttons: Array.from({ length: 17 }, () => false) as boolean[],
+})
 
 let frame: number | null = null
 let lastStop = false
@@ -25,13 +31,13 @@ export function releaseGamepad() {
 
 function poll() {
   const pad = Array.from(navigator.getGamepads?.() ?? []).find(p => p?.connected)
-  if (display.gamepadConnected !== Boolean(pad)) display.gamepadConnected = Boolean(pad)
+  if (gamepadState.connected !== Boolean(pad)) gamepadState.connected = Boolean(pad)
   const id = pad?.id ?? "No gamepad connected"
-  if (display.gamepadId !== id) display.gamepadId = id
+  if (gamepadState.id !== id) gamepadState.id = id
   const axes = Array.from(pad?.axes ?? [0, 0, 0, 0])
-  if (!sameList(display.gamepadAxes, axes)) display.gamepadAxes = axes
+  if (!sameList(gamepadState.axes, axes)) gamepadState.axes = axes
   const buttons = Array.from(pad?.buttons ?? [], b => b.pressed)
-  if (!sameList(display.gamepadButtons, buttons)) display.gamepadButtons = buttons
+  if (!sameList(gamepadState.buttons, buttons)) gamepadState.buttons = buttons
 
   if (!pad || document.hidden || !document.hasFocus()) {
     releaseGamepad()

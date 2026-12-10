@@ -1,17 +1,17 @@
 <script lang="ts">
-  import { rover as display } from "$lib/data/rover.svelte"
+  import { gamepadState } from "$lib/gamepad-control.svelte"
   import { bfmcDrive } from "$lib/bfmc/bfmc-drive.svelte"
 </script>
 
 <div class="gamepad-widget">
   <div class="header">
     <span class="title">Gamepad</span>
-    <span class="badge" class:ok={display.gamepadConnected}>
-      {display.gamepadConnected ? "Connected" : "No controller"}
+    <span class="badge" class:ok={gamepadState.connected}>
+      {gamepadState.connected ? "Connected" : "No controller"}
     </span>
   </div>
 
-  <div class="id">{display.gamepadId}</div>
+  <div class="id">{gamepadState.id}</div>
 
   <div class="mapping">
     <div><strong>LB / RB:</strong> Deadman (hold to drive)</div>
